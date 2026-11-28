@@ -35,6 +35,8 @@ public class DetallePublicacion {
     private final boolean destacada;
     private final boolean propia;
     private final EstadoPublicacion estado;
+    private final boolean oculta;
+    private final String motivoModeracion;
 
     public String getPrecioTexto() { return Formato.precioTexto(tipo, precio); }
     public String getHace() { return Formato.hace(fecha); }
@@ -62,6 +64,8 @@ public class DetallePublicacion {
                 .destacada(destacada)
                 .propia(propia)
                 .estado(p.getEstado())
+                .oculta(p.isOcultaPorModeracion())
+                .motivoModeracion(p.getMotivoModeracion())
                 .build();
     }
 }

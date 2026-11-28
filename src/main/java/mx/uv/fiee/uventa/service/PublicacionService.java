@@ -112,6 +112,11 @@ public class PublicacionService {
     public String cambiarEstado(Long id, String correo, String accion) {
         Publicacion p = propia(id, correo);
         EstadoPublicacion actual = p.getEstado();
+        if (p.isOcultaPorModeracion() && !"eliminar".equals(accion)) {
+            // La ocultó un administrador: solo él puede restaurarla; el dueño únicamente puede eliminarla.
+            return "Esta publicación fue ocultada por moderación y no puede reactivarse. "
+                    + "Si crees que es un error, escribe a la administración de UVenta.";
+        }
         switch (accion) {
             case "pausar" -> {
                 exigir(actual == EstadoPublicacion.ACTIVA || actual == EstadoPublicacion.RESERVADA);

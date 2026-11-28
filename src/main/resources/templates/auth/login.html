@@ -20,6 +20,12 @@
             <div class="alert alert-info" th:if="${param.logout}">
                 Cerraste sesión. ¡Hasta pronto!
             </div>
+            <div class="alert alert-info" th:if="${param.desactivada}">
+                Desactivaste tu cuenta y tus publicaciones se pausaron. Gracias por ser parte de UVenta.
+            </div>
+            <div class="alert alert-warning" th:if="${param.inactiva}">
+                Esta cuenta está desactivada. Si quieres recuperarla, escribe al equipo de UVenta.
+            </div>
             <div class="alert alert-danger" th:if="${param.error}">
                 Correo o contraseña incorrectos.
             </div>
@@ -51,7 +57,7 @@
             class="btn btn-outline-primary w-100"><i class="bi bi-microsoft"></i> Iniciar sesión con Microsoft</a>
 
             <div class="nota-confianza mt-4">
-                Solo entan personas pertenecientes a la Universidad Veracruzana (<b>@uv.mx</b>, <b>estudiantes.uv.mx</b>, <b>@egresados.uv.mx</b>)
+                Solo entran personas pertenecientes a la Universidad Veracruzana (<b>@uv.mx</b>, <b>estudiantes.uv.mx</b>, <b>@egresados.uv.mx</b>)
             </div>
             <p class="text-center mt-3 mb-0">¿Primera vez? <a th:href="@{/registro}" class="fw-bold">Crea tu cuenta</a><br>
             <a th:href="@{/verificar}" class="small">Verificar correo</a>

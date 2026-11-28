@@ -5,8 +5,8 @@
 <header th:replace="~{fragments/layout :: navbar}"></header>
 
 <main class="container py-4" style="max-width: 1100px;">
-  <a class="fw-bold small text-decoration-none" th:href="${modo == 'crear' ? '/' : '/mis-publicaciones'}">
-    <i class="bi bi-arrow-left"></i> <span th:text="${modo == 'crear' ? 'Volver a explorar' : 'Volver a mis publicaciones'}">Volver</span>
+  <a class="fw-bold small text-decoration-none" th:href="${urlVolver}">
+    <i class="bi bi-arrow-left"></i> <span th:text="${modo == 'crear' ? 'Volver a explorar' : 'Volver al detalle'}">Volver</span>
   </a>
   <h1 class="h3 fw-bold mt-2 mb-1" th:text="${modo == 'crear' ? 'Publicar algo' : 'Editar publicación'}">Publicar algo</h1>
   <p class="uv-muted" th:text="${modo == 'crear' ? 'Toma menos de un minuto. Publicar es gratis.' : 'Cambia lo que necesites y guarda.'}">Texto</p>
@@ -152,7 +152,10 @@
             <i class="bi" th:classappend="${modo == 'crear' ? 'bi-send' : 'bi-check2-circle'}"></i>
             <span th:text="${modo == 'crear' ? 'Publicar ahora' : 'Guardar cambios'}">Publicar ahora</span>
           </button>
-          <a class="btn btn-light btn-lg" th:href="${modo == 'crear' ? '/' : '/mis-publicaciones'}">Cancelar</a>
+          <button th:if="${modo == 'editar'}" class="btn btn-outline-danger btn-lg" type="submit" form="formEliminar">
+            <i class="bi bi-trash"></i> Eliminar publicación
+          </button>
+          <a class="btn btn-light btn-lg" th:href="${urlVolver}">Cancelar</a>
         </div>
       </div>
 
@@ -175,6 +178,11 @@
         </div>
       </aside>
     </div>
+  </form>
+
+  <form th:if="${modo == 'editar'}" id="formEliminar" th:action="@{${urlEliminar}}" method="post"
+        class="d-none" onsubmit="return confirm('¿Eliminar esta publicación? No se puede deshacer.');">
+    <input type="hidden" name="accion" value="eliminar">
   </form>
 </main>
 

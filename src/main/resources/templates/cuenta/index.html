@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Mi cuenta')}"></head>
+<body class="has-tabbar">
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="container py-4" style="max-width: 980px;">
+  <div class="alert alert-success d-flex gap-2" role="status" th:if="${exito}">
+    <i class="bi bi-check-circle-fill"></i><span th:text="${exito}">Listo</span>
+  </div>
+
+  <!-- Encabezado del perfil -->
+  <section class="uv-perfil">
+    <span class="uv-avatar uv-avatar--lg" th:text="${c.iniciales}">AB</span>
+    <div class="flex-grow-1" style="min-width: 0">
+      <h1 class="h4 fw-bold mb-1 text-break" th:text="${c.nombreCompleto}">Nombre</h1>
+      <div class="small uv-muted text-break" th:text="${c.correo}">correo@uv.mx</div>
+      <div class="d-flex flex-wrap gap-2 mt-2">
+        <span class="uv-chip uv-chip--sm"><i class="bi bi-mortarboard"></i> <span th:text="${c.tipoTexto}">Estudiante</span></span>
+        <span class="uv-chip uv-chip--sm text-success" th:if="${c.verificado}"><i class="bi bi-patch-check-fill"></i> Verificado UV</span>
+        <span class="uv-chip uv-chip--sm text-warning" th:unless="${c.verificado}"><i class="bi bi-exclamation-circle"></i> Sin verificar</span>
+        <span class="uv-chip uv-chip--sm" th:if="${c.admin}"><i class="bi bi-shield-lock"></i> Administrador</span>
+      </div>
+      <div class="small uv-muted mt-2" th:if="${c.miembroDesde != null}">
+        <i class="bi bi-calendar3"></i> Miembro desde <span th:text="${c.miembroDesde}">enero de 2026</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Accesos rápidos (en el celular, "Cuenta" de la barra inferior llega aquí) -->
+  <div class="uv-atajos">
+    <a th:href="@{/mis-publicaciones}"><i class="bi bi-box-seam"></i><strong th:text="${c.publicacionesActivas}">0</strong><span>Publicaciones activas</span></a>
+    <a th:href="@{/favoritos}"><i class="bi bi-heart"></i><strong th:text="${c.favoritos}">0</strong><span>Favoritos</span></a>
+    <a th:href="@{/chat}"><i class="bi bi-chat-dots"></i><strong th:text="${mensajesSinLeer ?: 0}">0</strong><span>Mensajes sin leer</span></a>
+    <a th:if="${esAdmin}" th:href="@{/admin}"><i class="bi bi-shield-lock"></i><strong>Admin</strong><span>Panel de administración</span></a>
+  </div>
+
+  <!-- Datos personales -->
+  <section class="uv-panel" id="perfil">
+    <h2 class="h5 fw-bold"><i class="bi bi-person-vcard"></i> Datos personales</h2>
+    <form th:action="@{/cuenta/perfil}" th:object="${perfil}" method="post" novalidate>
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label for="nombre" class="form-label fw-semibold">Nombre</label>
+          <input id="nombre" class="form-control" th:field="*{nombre}" th:errorclass="is-invalid" maxlength="100" required autocomplete="given-name">
+          <div class="invalid-feedback" th:errors="*{nombre}"></div>
+        </div>
+        <div class="col-md-6">
+          <label for="apellidos" class="form-label fw-semibold">Apellidos</label>
+          <input id="apellidos" class="form-control" th:field="*{apellidos}" th:errorclass="is-invalid" maxlength="150" required autocomplete="family-name">
+          <div class="invalid-feedback" th:errors="*{apellidos}"></div>
+        </div>
+
+        <div class="col-md-6">
+          <label for="correoRO" class="form-label fw-semibold">Correo institucional</label>
+          <input id="correoRO" class="form-control" th:value="${c.correo}" readonly disabled>
+          <div class="form-text">No se puede cambiar: es tu identidad dentro de la UV.</div>
+        </div>
+        <div class="col-md-6" th:if="${c.matricula != null}">
+          <label for="matriculaRO" class="form-label fw-semibold">Matrícula</label>
+          <input id="matriculaRO" class="form-control" th:value="${c.matricula}" readonly disabled>
+        </div>
+
+        <div class="col-md-6">
+          <label for="telefono" class="form-label fw-semibold">Teléfono <span class="uv-muted fw-normal">(opcional)</span></label>
+          <input id="telefono" type="tel" class="form-control" th:field="*{telefono}" th:errorclass="is-invalid" maxlength="20"
+                 placeholder="228 123 4567" autocomplete="tel" inputmode="tel">
+          <div class="invalid-feedback" th:errors="*{telefono}"></div>
+          <div class="form-text">Solo para que tú lo tengas a la mano; no se muestra en tus publicaciones.</div>
+        </div>
+
+        <div class="col-md-6" th:if="${c.conCarrera}">
+          <label for="idCarrera" class="form-label fw-semibold">Carrera</label>
+          <select id="idCarrera" class="form-select" th:field="*{idCarrera}" th:errorclass="is-invalid" required>
+            <option value="">Elige tu carrera</option>
+            <option th:each="cr : ${carreras}" th:value="${cr.id}" th:text="${cr.nombre}"></option>
+          </select>
+          <div class="invalid-feedback" th:errors="*{idCarrera}"></div>
+        </div>
+
+        <div class="col-md-6" th:if="${c.tipo.name() == 'EGRESADO'}">
+          <label for="anioEgreso" class="form-label fw-semibold">Año de egreso</label>
+          <select id="anioEgreso" class="form-select" th:field="*{anioEgreso}" th:errorclass="is-invalid" required>
+            <option value="">Elige el año</option>
+            <option th:each="a : ${anios}" th:value="${a}" th:text="${a}"></option>
+          </select>
+          <div class="invalid-feedback" th:errors="*{anioEgreso}"></div>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary mt-3"><i class="bi bi-check-lg"></i> Guardar cambios</button>
+    </form>
+  </section>
+
+  <!-- Seguridad -->
+  <section class="uv-panel" id="seguridad">
+    <h2 class="h5 fw-bold"><i class="bi bi-key"></i> Cambiar contraseña</h2>
+    <p class="small uv-muted">Si entras con Microsoft no necesitas contraseña, pero puedes cambiar la de UVenta aquí.</p>
+    <form th:action="@{/cuenta/password}" th:object="${pass}" method="post" novalidate>
+      <div class="row g-3">
+        <div class="col-md-4">
+          <label for="actual" class="form-label fw-semibold">Contraseña actual</label>
+          <input id="actual" type="password" class="form-control" th:field="*{actual}" th:errorclass="is-invalid" autocomplete="current-password" required>
+          <div class="invalid-feedback" th:errors="*{actual}"></div>
+        </div>
+        <div class="col-md-4">
+          <label for="nueva" class="form-label fw-semibold">Nueva contraseña</label>
+          <input id="nueva" type="password" class="form-control" th:field="*{nueva}" th:errorclass="is-invalid" autocomplete="new-password" minlength="8" maxlength="72" required>
+          <div class="invalid-feedback" th:errors="*{nueva}"></div>
+          <div class="form-text">Mínimo 8 caracteres.</div>
+        </div>
+        <div class="col-md-4">
+          <label for="confirmar" class="form-label fw-semibold">Repite la nueva</label>
+          <input id="confirmar" type="password" class="form-control" th:field="*{confirmar}" th:errorclass="is-invalid" autocomplete="new-password" required>
+          <div class="invalid-feedback" th:errors="*{confirmar}"></div>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary mt-3"><i class="bi bi-shield-check"></i> Cambiar contraseña</button>
+    </form>
+  </section>
+
+  <!-- Sesión -->
+  <section class="uv-panel d-flex flex-wrap align-items-center gap-2">
+    <div class="me-auto">
+      <h2 class="h6 fw-bold m-0"><i class="bi bi-box-arrow-right"></i> Sesión</h2>
+      <div class="small uv-muted">Cierra sesión en este dispositivo.</div>
+    </div>
+    <form th:action="@{/logout}" method="post" class="m-0">
+      <button type="submit" class="btn btn-light">Salir</button>
+    </form>
+  </section>
+
+  <!-- Desactivar -->
+  <details class="uv-panel uv-panel--peligro" id="peligro" th:open="${seccion == 'peligro'}">
+    <summary class="fw-bold"><i class="bi bi-exclamation-triangle"></i> Desactivar mi cuenta</summary>
+    <p class="small mt-3 mb-2">Al desactivarla:</p>
+    <ul class="small">
+      <li>Ya no podrás iniciar sesión.</li>
+      <li>Tus publicaciones activas se pausan y dejan de verse en el catálogo.</li>
+      <li>Tus conversaciones se conservan por seguridad de la comunidad.</li>
+    </ul>
+    <div class="alert alert-danger py-2" th:if="${errorDesactivar}" th:text="${errorDesactivar}">Error</div>
+    <form th:action="@{/cuenta/desactivar}" method="post" class="row g-2 align-items-end">
+      <div class="col-md-5">
+        <label for="passDesactivar" class="form-label fw-semibold small">Escribe tu contraseña para confirmar</label>
+        <input id="passDesactivar" type="password" name="password" class="form-control" autocomplete="current-password" required>
+      </div>
+      <div class="col-md-7">
+        <div class="form-check mb-2">
+          <input class="form-check-input" type="checkbox" id="confirmo" name="confirmo" value="true" required>
+          <label class="form-check-label small" for="confirmo">Entiendo que mis publicaciones se pausarán y no podré entrar.</label>
+        </div>
+        <button type="submit" class="btn btn-outline-danger"><i class="bi bi-person-x"></i> Desactivar cuenta</button>
+      </div>
+    </form>
+  </details>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<nav th:replace="~{fragments/layout :: tabbar('cuenta')}"></nav>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script th:if="${seccion != null}" th:inline="javascript">
+  // Tras un error, lleva a la sección del formulario que lo tuvo.
+  (function () { var el = document.getElementById(/*[[${seccion}]]*/ 'perfil'); if (el) el.scrollIntoView(); })();
+</script>
+</body>
+</html>

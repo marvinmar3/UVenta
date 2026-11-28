@@ -22,12 +22,15 @@ public class TarjetaPublicacion {
     private final int tono;
     private final String materia;
     private final Short semestre;
+    private final Long vendedorId;
     private final String vendedor;
     private final String iniciales;
     private final Instant fecha;
     private final String imagenUrl;
     private final boolean destacada;
     private final EstadoPublicacion estado;
+    private final boolean oculta;
+    private final String motivoModeracion;
 
     public String getPrecioTexto() { return Formato.precioTexto(tipo, precio); }
     public String getMeta() { return Formato.meta(materia, semestre); }
@@ -45,12 +48,15 @@ public class TarjetaPublicacion {
                 .tono((int) (p.getCategoria().getId() % 6))
                 .materia(p.getMateria())
                 .semestre(p.getSemestre())
+                .vendedorId(u.getId())
                 .vendedor(Formato.nombreCorto(u.getNombre(), u.getApellidos()))
                 .iniciales(Formato.iniciales(u.getNombre(), u.getApellidos()))
                 .fecha(p.getFechaPublicacion())
                 .imagenUrl(p.getImagenes().isEmpty() ? null : p.getImagenes().get(0).getUrl())
                 .destacada(destacada)
                 .estado(p.getEstado())
+                .oculta(p.isOcultaPorModeracion())
+                .motivoModeracion(p.getMotivoModeracion())
                 .build();
     }
 }

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Usuarios · Administración')}"></head>
+<body class="has-tabbar">
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="container py-4">
+  <div class="uv-admin">
+    <aside th:replace="~{fragments/admin :: menu}"></aside>
+
+    <section>
+      <th:block th:replace="~{fragments/admin :: avisos}"></th:block>
+      <h1 class="h4 fw-bold mb-3">Usuarios</h1>
+
+      <form class="uv-filtros" method="get" th:action="@{/admin/usuarios}">
+        <input class="form-control" type="search" name="q" th:value="${q}" placeholder="Nombre, correo o matrícula">
+        <select class="form-select w-auto" name="filtro" onchange="this.form.submit()">
+          <option value="todos" th:selected="${filtro == 'todos'}">Todos</option>
+          <option value="activos" th:selected="${filtro == 'activos'}">Activos</option>
+          <option value="inactivos" th:selected="${filtro == 'inactivos'}">Desactivados</option>
+          <option value="sinverificar" th:selected="${filtro == 'sinverificar'}">Sin verificar</option>
+          <option value="admins" th:selected="${filtro == 'admins'}">Administradores</option>
+        </select>
+        <button class="btn btn-primary" type="submit"><i class="bi bi-search"></i> Buscar</button>
+      </form>
+
+      <div class="uv-tabla table-responsive">
+        <table class="table align-middle">
+          <thead><tr><th>Usuario</th><th>Tipo</th><th>Estado</th><th class="text-end">Acciones</th></tr></thead>
+          <tbody>
+          <tr th:if="${#lists.isEmpty(usuarios)}"><td colspan="4" class="text-center uv-muted py-4">Sin resultados.</td></tr>
+          <tr th:each="u : ${usuarios}">
+            <td>
+              <div class="d-flex gap-2 align-items-center">
+                <span class="uv-avatar" th:text="${u.iniciales}">AB</span>
+                <div style="min-width:0">
+                  <div class="fw-bold"><span th:text="${u.nombre}">Nombre</span> <span class="small uv-muted" th:if="${u.yo}">(tú)</span></div>
+                  <div class="small uv-muted text-break" th:text="${u.correo}">correo</div>
+                </div>
+              </div>
+            </td>
+            <td class="small">
+              <span th:text="${u.tipo}">Estudiante</span>
+              <div class="uv-muted" th:if="${u.matricula != null}" th:text="${u.matricula}">S000</div>
+              <div class="uv-muted" th:if="${u.carrera != null}" th:text="${u.carrera}">Carrera</div>
+              <div class="uv-muted">Desde <span th:text="${u.miembroDesde}">ene 2026</span> · <span th:text="${u.publicacionesVigentes}">0</span> vigentes</div>
+            </td>
+            <td class="text-nowrap">
+              <span class="uv-estado" th:classappend="${u.activo} ? 'uv-estado--activa' : 'uv-estado--oculta'" th:text="${u.activo} ? 'Activa' : 'Desactivada'">Activa</span>
+              <span class="uv-estado uv-estado--pausada" th:unless="${u.verificado}">Sin verificar</span>
+              <span class="uv-estado uv-estado--finalizada" th:if="${u.admin}"><i class="bi bi-shield-lock"></i> Admin</span>
+            </td>
+            <td class="text-end text-nowrap">
+              <th:block th:unless="${u.yo}">
+                <form th:if="${u.activo}" method="post" class="d-inline m-0" th:action="@{/admin/usuarios/{id}/desactivar(id=${u.id})}"
+                      onsubmit="return confirm('Se bloqueará su acceso y se pausarán sus publicaciones. ¿Continuar?');">
+                  <button class="btn btn-outline-danger btn-sm" type="submit"><i class="bi bi-person-x"></i> Desactivar</button>
+                </form>
+                <form th:unless="${u.activo}" method="post" class="d-inline m-0" th:action="@{/admin/usuarios/{id}/activar(id=${u.id})}">
+                  <button class="btn btn-outline-success btn-sm" type="submit"><i class="bi bi-person-check"></i> Reactivar</button>
+                </form>
+                <form method="post" class="d-inline m-0" th:action="@{/admin/usuarios/{id}/rol(id=${u.id})}">
+                  <button class="btn btn-light btn-sm" type="submit" th:text="${u.admin} ? 'Quitar admin' : 'Hacer admin'">Hacer admin</button>
+                </form>
+              </th:block>
+            </td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small uv-muted mt-2">Reactivar una cuenta no reactiva sus publicaciones: quedan pausadas para que su dueño decida.</p>
+    </section>
+  </div>
+</main>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

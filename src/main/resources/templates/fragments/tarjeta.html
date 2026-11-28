@@ -7,6 +7,9 @@
     <img th:if="${p.imagenUrl != null}" th:src="${p.imagenUrl}" alt="" loading="lazy">
     <i th:unless="${p.imagenUrl != null}" class="bi uv-card__ph" th:classappend="${p.categoriaIcono}" aria-hidden="true"></i>
     <span class="uv-badge uv-badge--feat" th:if="${p.destacada}"><i class="bi bi-star-fill"></i> Destacado</span>
+    <th:block th:if="${miId != null and p.vendedorId != miId}">
+      <th:block th:replace="~{fragments/tarjeta :: corazon(${p.id}, ${favIds != null and favIds.contains(p.id)}, 'card')}"></th:block>
+    </th:block>
     <span class="uv-badge uv-badge--tipo" th:classappend="'is-' + ${p.tipo.clase}">
       <i class="bi" th:classappend="${p.tipo.icono}"></i> <span th:text="${p.tipo.etiqueta}">Venta</span>
     </span>
@@ -23,5 +26,18 @@
     </div>
   </div>
 </article>
+
+<!-- Botón de favorito. variante: 'card' (sobre la foto) | 'grande' (detalle). Funciona también sin JavaScript. -->
+<form th:fragment="corazon(id, activo, variante)" method="post" class="uv-fav-form"
+      th:classappend="'uv-fav-form--' + ${variante}"
+      th:action="@{/favoritos/{id}(id=${id})}">
+  <input type="hidden" name="guardar" th:value="${!activo}">
+  <button type="submit" class="uv-fav" th:classappend="${activo} ? 'is-on'"
+          th:attr="aria-pressed=${activo}, aria-label=${activo} ? 'Quitar de favoritos' : 'Guardar en favoritos'"
+          th:title="${activo} ? 'Quitar de favoritos' : 'Guardar en favoritos'">
+    <i class="bi" th:classappend="${activo} ? 'bi-heart-fill' : 'bi-heart'" aria-hidden="true"></i>
+    <span class="uv-fav__txt" th:if="${variante == 'grande'}" th:text="${activo} ? 'Guardado' : 'Guardar'">Guardar</span>
+  </button>
+</form>
 </body>
 </html>

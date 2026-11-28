@@ -1,5 +1,6 @@
 package mx.uv.fiee.uventa.config;
 
+import mx.uv.fiee.uventa.model.Rol;
 import mx.uv.fiee.uventa.model.Usuario;
 import mx.uv.fiee.uventa.repository.UsuarioRepository;
 import java.security.Principal;
@@ -23,6 +24,8 @@ public class GlobalModelAdvice {
         if (principal == null) return;
         usuarios.findByCorreoInstitucionalIgnoreCase(principal.getName()).ifPresent(u -> {
             model.addAttribute("nombreUsuario", u.getNombre());
+            model.addAttribute("miId", u.getId());
+            model.addAttribute("esAdmin", u.getRol() == Rol.ADMIN);
             model.addAttribute("mensajesSinLeer", chat.sinLeer(u.getId()));
         });
     }

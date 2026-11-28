@@ -58,6 +58,13 @@ public class Publicacion {
     @Column(length = 120)
     private String materia;
 
+    /** Oculta por un administrador (V6): no sale en el catálogo y el dueño no puede reactivarla. */
+    @Column(name = "oculta_por_moderacion", nullable = false)
+    private boolean ocultaPorModeracion = false;
+
+    @Column(name = "motivo_moderacion", length = 200)
+    private String motivoModeracion;
+
     /** smallint en la base (V3): debe ser Short para que Hibernate valide el tipo. */
     private Short semestre;
 

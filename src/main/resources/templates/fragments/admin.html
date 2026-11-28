@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- <aside th:replace="~{fragments/admin :: menu}"></aside>  (usa ${seccion} y ${reportesAbiertos}) -->
+<aside th:fragment="menu" class="uv-admin__menu" aria-label="Secciones del panel">
+  <div class="uv-admin__titulo">Administración</div>
+  <a th:href="@{/admin}" th:classappend="${seccion == 'inicio'} ? 'is-active'"><i class="bi bi-speedometer2"></i>Estadísticas</a>
+  <a th:href="@{/admin/reportes}" th:classappend="${seccion == 'reportes'} ? 'is-active'"><i class="bi bi-flag"></i>Reportes
+    <span class="badge rounded-pill text-bg-danger" th:if="${reportesAbiertos > 0}" th:text="${reportesAbiertos}">0</span></a>
+  <a th:href="@{/admin/publicaciones}" th:classappend="${seccion == 'publicaciones'} ? 'is-active'"><i class="bi bi-box-seam"></i>Publicaciones</a>
+  <a th:href="@{/admin/usuarios}" th:classappend="${seccion == 'usuarios'} ? 'is-active'"><i class="bi bi-people"></i>Usuarios</a>
+  <a th:href="@{/admin/categorias}" th:classappend="${seccion == 'categorias'} ? 'is-active'"><i class="bi bi-tags"></i>Categorías</a>
+</aside>
+
+<!-- <th:block th:replace="~{fragments/admin :: avisos}"></th:block> -->
+<th:block th:fragment="avisos">
+  <div class="alert alert-success d-flex gap-2" role="status" th:if="${exito}">
+    <i class="bi bi-check-circle-fill"></i><span th:text="${exito}">Listo</span>
+  </div>
+  <div class="alert alert-warning d-flex gap-2" role="alert" th:if="${aviso}">
+    <i class="bi bi-exclamation-triangle-fill"></i><span th:text="${aviso}">Aviso</span>
+  </div>
+</th:block>
+
+</body>
+</html>

@@ -10,7 +10,15 @@
   <div class="alert alert-success d-flex gap-2 mt-3 mb-0" role="status" th:if="${exito}">
     <i class="bi bi-check-circle-fill"></i><span th:text="${exito}">Listo</span>
   </div>
-  <div class="alert alert-warning d-flex gap-2 mt-3 mb-0" role="status" th:if="${p.propia and p.estado.name() != 'ACTIVA'}">
+  <div class="alert alert-warning d-flex gap-2 mt-3 mb-0" role="alert" th:if="${aviso}">
+    <i class="bi bi-exclamation-triangle-fill"></i><span th:text="${aviso}">Aviso</span>
+  </div>
+  <div class="alert alert-danger d-flex gap-2 mt-3 mb-0" role="status" th:if="${p.oculta and (p.propia or esAdmin)}">
+    <i class="bi bi-shield-exclamation"></i>
+    <span>Ocultada por moderación<th:block th:if="${p.motivoModeracion != null}">: <strong th:text="${p.motivoModeracion}">motivo</strong></th:block>.
+      <th:block th:if="${p.propia}">No puede reactivarse; si crees que es un error, escribe a la administración.</th:block></span>
+  </div>
+  <div class="alert alert-warning d-flex gap-2 mt-3 mb-0" role="status" th:if="${p.propia and !p.oculta and p.estado.name() != 'ACTIVA'}">
     <i class="bi bi-info-circle"></i>
     <span>Esta publicación está <strong th:text="${#strings.toLowerCase(p.estado.etiqueta)}">pausada</strong> y los demás no la ven en el catálogo.</span>
   </div>
@@ -61,8 +69,29 @@
       <th:block th:if="${p.propia}">
         <a class="btn btn-primary btn-lg w-100" th:href="@{/publicacion/{id}/editar(id=${p.id})}"><i class="bi bi-pencil"></i> Editar publicación</a>
         <a class="btn btn-light w-100 mt-2" th:href="@{/mis-publicaciones}"><i class="bi bi-box-seam"></i> Mis publicaciones</a>
+        <p class="small uv-muted mt-2 mb-0" th:if="${vecesGuardada != null and vecesGuardada > 0}">
+          <i class="bi bi-heart-fill text-danger"></i>
+          <span th:text="${vecesGuardada == 1} ? '1 persona guardó esta publicación' : ${vecesGuardada} + ' personas guardaron esta publicación'">0</span>
+        </p>
       </th:block>
-      <a th:unless="${p.propia}" class="btn btn-primary btn-lg w-100" th:href="@{/chat}"><i class="bi bi-chat-dots"></i> Contactar al vendedor</a>
+      <div th:unless="${p.propia}" class="d-flex gap-2">
+        <form class="flex-grow-1 m-0" method="post" th:action="@{/publicacion/{id}/contactar(id=${p.id})}">
+          <button type="submit" class="btn btn-primary btn-lg w-100"><i class="bi bi-chat-dots"></i> Contactar al vendedor</button>
+        </form>
+        <th:block th:replace="~{fragments/tarjeta :: corazon(${p.id}, ${esFavorito}, 'grande')}"></th:block>
+      </div>
+
+      <div class="uv-panel" th:if="${esAdmin and !p.propia}">
+        <h2 class="h6 fw-bold"><i class="bi bi-shield-lock"></i> Moderación</h2>
+        <p class="small uv-muted mb-2">Estado: <span class="uv-estado" th:classappend="'uv-estado--' + ${p.estado.clase}" th:text="${p.estado.etiqueta}">Activa</span></p>
+        <form th:unless="${p.oculta}" method="post" th:action="@{/admin/publicaciones/{id}/ocultar(id=${p.id})}" class="d-flex gap-2 m-0">
+          <input class="form-control form-control-sm" name="motivo" maxlength="200" placeholder="Motivo (lo verá el dueño)">
+          <button class="btn btn-outline-danger btn-sm text-nowrap" type="submit"><i class="bi bi-eye-slash"></i> Ocultar</button>
+        </form>
+        <form th:if="${p.oculta}" method="post" th:action="@{/admin/publicaciones/{id}/restaurar(id=${p.id})}" class="m-0">
+          <button class="btn btn-outline-success btn-sm" type="submit"><i class="bi bi-arrow-counterclockwise"></i> Restaurar</button>
+        </form>
+      </div>
 
       <div class="uv-safe">
         <i class="bi bi-shield-check"></i>
@@ -76,5 +105,6 @@
 <nav th:replace="~{fragments/layout :: tabbar('explorar')}"></nav>
 <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
 <script th:src="@{/js/detalle.js}"></script>
+<script th:src="@{/js/favoritos.js}"></script>
 </body>
 </html>

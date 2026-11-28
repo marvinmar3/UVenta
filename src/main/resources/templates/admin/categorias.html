@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Categorías · Administración')}"></head>
+<body class="has-tabbar">
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="container py-4">
+  <div class="uv-admin">
+    <aside th:replace="~{fragments/admin :: menu}"></aside>
+
+    <section>
+      <th:block th:replace="~{fragments/admin :: avisos}"></th:block>
+      <h1 class="h4 fw-bold mb-3">Categorías</h1>
+
+      <div class="row g-3">
+        <div class="col-lg-7">
+          <div class="uv-tabla table-responsive">
+            <table class="table align-middle">
+              <thead><tr><th>Categoría</th><th>Publicaciones</th><th class="text-end">Acciones</th></tr></thead>
+              <tbody>
+              <tr th:each="c : ${categorias}" th:classappend="${!c.activa} ? 'opacity-75'">
+                <td>
+                  <i class="bi me-1" th:classappend="${c.icono}"></i>
+                  <strong th:text="${c.nombre}">Libros</strong>
+                  <span class="uv-estado uv-estado--pausada ms-1" th:unless="${c.activa}">Inactiva</span>
+                  <div class="small uv-muted" th:if="${c.descripcion != null}" th:text="${c.descripcion}">Descripción</div>
+                </td>
+                <td th:text="${c.publicaciones}">0</td>
+                <td class="text-end text-nowrap">
+                  <a class="btn btn-light btn-sm" th:href="@{/admin/categorias(editar=${c.id})}" aria-label="Editar"><i class="bi bi-pencil"></i></a>
+                  <form method="post" class="d-inline m-0" th:action="@{/admin/categorias/{id}/activa(id=${c.id})}">
+                    <input type="hidden" name="activa" th:value="${!c.activa}">
+                    <button class="btn btn-sm" type="submit" th:classappend="${c.activa} ? 'btn-outline-danger' : 'btn-outline-success'"
+                            th:text="${c.activa} ? 'Desactivar' : 'Activar'">Desactivar</button>
+                  </form>
+                </td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="small uv-muted mt-2">Las categorías no se borran porque hay publicaciones que las usan; al desactivarlas dejan de aparecer al publicar y en la página principal.</p>
+        </div>
+
+        <div class="col-lg-5">
+          <form class="uv-panel mt-0" method="post" th:action="@{/admin/categorias}" th:object="${form}" novalidate>
+            <h2 class="h6 fw-bold" th:text="*{id == null} ? 'Nueva categoría' : 'Editar categoría'">Nueva categoría</h2>
+            <input type="hidden" th:field="*{id}">
+            <div class="mb-3">
+              <label class="form-label fw-bold" for="nombre">Nombre</label>
+              <input class="form-control" th:field="*{nombre}" maxlength="100" th:errorclass="is-invalid">
+              <div class="invalid-feedback" th:errors="*{nombre}">Error</div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-bold" for="descripcion">Descripción <span class="uv-muted fw-normal">(opcional)</span></label>
+              <textarea class="form-control" th:field="*{descripcion}" rows="2" maxlength="300" th:errorclass="is-invalid"></textarea>
+              <div class="invalid-feedback" th:errors="*{descripcion}">Error</div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-bold" for="icono">Icono</label>
+              <div class="input-group has-validation">
+                <span class="input-group-text"><i class="bi" th:classappend="*{icono}" id="icono-vista"></i></span>
+                <input class="form-control" th:field="*{icono}" maxlength="40" placeholder="bi-book" th:errorclass="is-invalid"
+                       oninput="document.getElementById('icono-vista').className = 'bi ' + this.value">
+                <div class="invalid-feedback" th:errors="*{icono}">Error</div>
+              </div>
+              <div class="form-text">Nombre de <a href="https://icons.getbootstrap.com/" target="_blank" rel="noopener">Bootstrap Icons</a>, p. ej. bi-book, bi-cpu, bi-cup-hot.</div>
+            </div>
+            <div class="d-flex gap-2">
+              <button class="btn btn-primary" type="submit" th:text="*{id == null} ? 'Crear' : 'Guardar cambios'">Crear</button>
+              <a class="btn btn-light" th:if="*{id != null}" th:href="@{/admin/categorias}">Cancelar</a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

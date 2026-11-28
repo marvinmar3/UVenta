@@ -33,4 +33,15 @@ public class Reporte {
 
     @Column(nullable = false, updatable = false)
     private Instant fecha = Instant.now();
+
+    /** Administrador que atendió el reporte (V6). */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "id_admin")
+    private Usuario admin;
+
+    @Column(length = 200)
+    private String resolucion;
+
+    @Column(name = "fecha_resolucion")
+    private Instant fechaResolucion;
 }

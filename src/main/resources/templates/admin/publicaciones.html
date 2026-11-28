@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Publicaciones · Administración')}"></head>
+<body class="has-tabbar">
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="container py-4">
+  <div class="uv-admin">
+    <aside th:replace="~{fragments/admin :: menu}"></aside>
+
+    <section>
+      <th:block th:replace="~{fragments/admin :: avisos}"></th:block>
+      <h1 class="h4 fw-bold mb-3">Publicaciones</h1>
+
+      <form class="uv-filtros" method="get" th:action="@{/admin/publicaciones}">
+        <input class="form-control" type="search" name="q" th:value="${q}" placeholder="Título o correo del vendedor">
+        <select class="form-select w-auto" name="filtro" onchange="this.form.submit()">
+          <option value="todas" th:selected="${filtro == 'todas'}">Todas</option>
+          <option value="reportadas" th:selected="${filtro == 'reportadas'}">Con reportes abiertos</option>
+          <option value="ocultas" th:selected="${filtro == 'ocultas'}">Ocultas por moderación</option>
+        </select>
+        <button class="btn btn-primary" type="submit"><i class="bi bi-search"></i> Buscar</button>
+      </form>
+
+      <div class="uv-tabla table-responsive">
+        <table class="table align-middle">
+          <thead><tr><th>Publicación</th><th>Vendedor</th><th>Estado</th><th class="text-end">Acciones</th></tr></thead>
+          <tbody>
+          <tr th:if="${#lists.isEmpty(publicaciones)}"><td colspan="4" class="text-center uv-muted py-4">Sin resultados.</td></tr>
+          <tr th:each="p : ${publicaciones}">
+            <td>
+              <a class="fw-bold" th:href="@{/publicacion/{id}(id=${p.id})}" th:text="${p.titulo}">Título</a>
+              <div class="small uv-muted"><span th:text="${p.categoria}">Cat</span> · <span th:text="${p.precioTexto}">$0</span> · <span th:text="${p.hace}">hace</span></div>
+              <div class="small text-danger" th:if="${p.oculta and p.motivoModeracion != null}"><i class="bi bi-shield-exclamation"></i> <span th:text="${p.motivoModeracion}">motivo</span></div>
+            </td>
+            <td><span th:text="${p.vendedor}">Nombre</span><div class="small uv-muted text-break" th:text="${p.vendedorCorreo}">correo</div></td>
+            <td class="text-nowrap">
+              <span class="uv-estado" th:classappend="'uv-estado--' + ${p.clase}" th:text="${p.estado}">Activa</span>
+              <span class="uv-estado uv-estado--oculta" th:if="${p.oculta}">Oculta</span>
+              <a class="badge text-bg-danger text-decoration-none" th:if="${p.reportesAbiertos > 0}" th:href="@{/admin/reportes}"
+                 th:text="${p.reportesAbiertos} + ' reporte(s)'">1 reporte</a>
+            </td>
+            <td class="text-end text-nowrap">
+              <form th:unless="${p.oculta}" method="post" class="d-inline m-0" th:action="@{/admin/publicaciones/{id}/ocultar(id=${p.id})}">
+                <button class="btn btn-outline-danger btn-sm" type="submit" title="Ocultar del catálogo"><i class="bi bi-eye-slash"></i> Ocultar</button>
+              </form>
+              <form th:if="${p.oculta}" method="post" class="d-inline m-0" th:action="@{/admin/publicaciones/{id}/restaurar(id=${p.id})}">
+                <button class="btn btn-outline-success btn-sm" type="submit"><i class="bi bi-arrow-counterclockwise"></i> Restaurar</button>
+              </form>
+              <form method="post" class="d-inline m-0" th:action="@{/admin/publicaciones/{id}/eliminar(id=${p.id})}"
+                    onsubmit="return confirm('¿Eliminar definitivamente esta publicación?');">
+                <button class="btn btn-light btn-sm" type="submit" aria-label="Eliminar"><i class="bi bi-trash"></i></button>
+              </form>
+            </td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small uv-muted mt-2">Se muestran hasta 100 resultados, de la más reciente a la más antigua. Las eliminadas no aparecen.</p>
+    </section>
+  </div>
+</main>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

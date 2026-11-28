@@ -41,7 +41,9 @@
           <ul class="dropdown-menu dropdown-menu-end shadow-sm">
             <li class="dropdown-header" th:text="'Hola, ' + ${nombreUsuario}">Hola</li>
             <li><a class="dropdown-item" th:href="@{/mis-publicaciones}"><i class="bi bi-box-seam me-2"></i>Mis publicaciones</a></li>
+            <li><a class="dropdown-item" th:href="@{/favoritos}"><i class="bi bi-heart me-2"></i>Favoritos</a></li>
             <li><a class="dropdown-item" th:href="@{/cuenta}"><i class="bi bi-person-circle me-2"></i>Mi cuenta</a></li>
+            <li th:if="${esAdmin}"><a class="dropdown-item" th:href="@{/admin}"><i class="bi bi-shield-lock me-2"></i>Administración</a></li>
             <li><hr class="dropdown-divider"></li>
             <li>
               <form th:action="@{/logout}" method="post" class="m-0">

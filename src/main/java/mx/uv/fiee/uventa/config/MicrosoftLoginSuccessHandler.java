@@ -39,8 +39,12 @@ public class MicrosoftLoginSuccessHandler implements AuthenticationSuccessHandle
         }
 
         Usuario usuario = usuarios.findByCorreoInstitucionalIgnoreCase(correo).orElse(null);
-        if (usuario == null || !usuario.isActivo()) {
+        if (usuario == null) {
             response.sendRedirect("/login?usuario-no-registrado");
+            return;
+        }
+        if (!usuario.isActivo()) {
+            response.sendRedirect("/login?inactiva");
             return;
         }
 

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Administración')}"></head>
+<body class="has-tabbar">
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="container py-4">
+  <div class="uv-admin">
+    <aside th:replace="~{fragments/admin :: menu}"></aside>
+
+    <section>
+      <th:block th:replace="~{fragments/admin :: avisos}"></th:block>
+      <h1 class="h4 fw-bold mb-3">Estadísticas de UVenta</h1>
+
+      <div class="uv-kpis">
+        <div class="uv-kpi">
+          <i class="bi bi-people"></i>
+          <strong th:text="${e.usuarios}">0</strong><span>Usuarios registrados</span>
+          <small><span th:text="${e.usuariosActivos}">0</span> activos · +<span th:text="${e.usuariosNuevos30}">0</span> en 30 días</small>
+        </div>
+        <div class="uv-kpi">
+          <i class="bi bi-box-seam"></i>
+          <strong th:text="${e.publicaciones}">0</strong><span>Publicaciones (sin eliminadas)</span>
+          <small>+<span th:text="${e.publicacionesNuevas30}">0</span> en 30 días</small>
+        </div>
+        <a class="uv-kpi text-decoration-none" th:classappend="${e.reportesAbiertos > 0} ? 'uv-kpi--alerta'" th:href="@{/admin/reportes}">
+          <i class="bi bi-flag"></i>
+          <strong th:text="${e.reportesAbiertos}">0</strong><span>Reportes por atender</span>
+          <small th:text="${e.reportesAbiertos > 0} ? 'Revisar ahora →' : 'Todo en orden'">Todo en orden</small>
+        </a>
+        <div class="uv-kpi">
+          <i class="bi bi-shield-lock"></i>
+          <strong th:text="${e.publicacionesOcultas}">0</strong><span>Ocultas por moderación</span>
+          <small><span th:text="${e.administradores}">0</span> administrador(es)</small>
+        </div>
+      </div>
+
+      <div class="row g-3 mt-1">
+        <div class="col-lg-6">
+          <div class="uv-panel h-100">
+            <h2 class="h6 fw-bold"><i class="bi bi-bar-chart"></i> Publicaciones por estado</h2>
+            <ul class="uv-barras mt-3">
+              <li th:each="c : ${e.porEstado}">
+                <span th:text="${c.etiqueta}">Activa</span>
+                <span class="uv-barra" th:classappend="'uv-barra--' + ${c.clase}"><span th:style="'width:' + ${c.porcentaje} + '%'"></span></span>
+                <span th:text="${c.total}">0</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <div class="uv-panel h-100">
+            <h2 class="h6 fw-bold"><i class="bi bi-tags"></i> Publicaciones vigentes por categoría</h2>
+            <p class="uv-muted small mb-0" th:if="${#lists.isEmpty(e.porCategoria)}">Aún no hay publicaciones activas.</p>
+            <ul class="uv-barras mt-3">
+              <li th:each="c : ${e.porCategoria}">
+                <span class="text-truncate" th:text="${c.etiqueta}">Libros</span>
+                <span class="uv-barra"><span th:style="'width:' + ${c.porcentaje} + '%'"></span></span>
+                <span th:text="${c.total}">0</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="uv-panel">
+        <div class="d-flex justify-content-between align-items-center">
+          <h2 class="h6 fw-bold mb-0"><i class="bi bi-flag"></i> Reportes recientes sin atender</h2>
+          <a class="small fw-bold" th:href="@{/admin/reportes}">Ver todos</a>
+        </div>
+        <p class="uv-muted small mt-3 mb-0" th:if="${#lists.isEmpty(e.reportesRecientes)}">No hay reportes pendientes. 🎉</p>
+        <ul class="list-unstyled mt-3 mb-0" th:unless="${#lists.isEmpty(e.reportesRecientes)}">
+          <li class="d-flex flex-wrap gap-2 py-2 border-top" th:each="r : ${e.reportesRecientes}">
+            <span class="uv-reporte__motivo" th:text="${r.motivo}">Motivo</span>
+            <span>en <a th:href="@{/publicacion/{id}(id=${r.publicacionId})}" th:text="${r.publicacionTitulo}">Publicación</a></span>
+            <span class="uv-muted small ms-auto" th:text="${r.hace}">hace 1 h</span>
+          </li>
+        </ul>
+      </div>
+    </section>
+  </div>
+</main>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

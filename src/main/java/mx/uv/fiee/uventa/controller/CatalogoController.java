@@ -1,11 +1,13 @@
 package mx.uv.fiee.uventa.controller;
 
+import jakarta.servlet.http.HttpServletRequest;
 import java.security.Principal;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import mx.uv.fiee.uventa.dto.FiltroCatalogo;
 import mx.uv.fiee.uventa.model.TipoOferta;
 import mx.uv.fiee.uventa.service.CatalogoService;
+import mx.uv.fiee.uventa.service.FavoritoService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -19,6 +21,7 @@ import org.springframework.web.util.UriComponentsBuilder;
 public class CatalogoController {
 
     private final CatalogoService catalogo;
+    private final FavoritoService favoritos;
 
     /**
      * Página principal. Sin sesión muestra la intro de bienvenida (con acceso a iniciar sesión y registro);
@@ -38,6 +41,7 @@ public class CatalogoController {
         model.addAttribute("destacadas", filtrado ? List.of() : catalogo.destacadas(8));
         model.addAttribute("filtrado", filtrado);
         model.addAttribute("base", "/?" + consulta(f));
+        model.addAttribute("favIds", favoritos.ids(principal.getName()));
         return "home";
     }
 
@@ -48,8 +52,14 @@ public class CatalogoController {
     }
 
     @GetMapping("/publicacion/{id}")
-    public String detalle(@PathVariable Long id, Principal principal, Model model) {
-        model.addAttribute("p", catalogo.detalle(id, principal.getName()));
+    public String detalle(@PathVariable Long id, Principal principal, HttpServletRequest request, Model model) {
+        var p = catalogo.detalle(id, principal.getName(), request.isUserInRole("ADMIN"));
+        model.addAttribute("p", p);
+        if (p.isPropia()) {
+            model.addAttribute("vecesGuardada", favoritos.vecesGuardada(id));
+        } else {
+            model.addAttribute("esFavorito", favoritos.esFavorito(id, principal.getName()));
+        }
         return "publicacion/detalle";
     }
 

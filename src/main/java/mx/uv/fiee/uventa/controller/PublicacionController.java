@@ -39,7 +39,7 @@ public class PublicacionController {
     @GetMapping("/publicar")
     public String nueva(Model model) {
         model.addAttribute("form", new PublicacionForm());
-        preparar(model, "crear", "/publicar");
+        preparar(model, "crear", "/publicar", "/");
         return "publicacion/formulario";
     }
 
@@ -56,7 +56,7 @@ public class PublicacionController {
                 rechazar(br, model, e);
             }
         }
-        preparar(model, "crear", "/publicar");
+        preparar(model, "crear", "/publicar", "/");
         model.addAttribute("fotosPerdidas", hayArchivos(fotos));
         return "publicacion/formulario";
     }
@@ -67,7 +67,7 @@ public class PublicacionController {
     public String editar(@PathVariable Long id, Principal principal, Model model) {
         model.addAttribute("form", servicio.formularioDe(id, principal.getName()));
         model.addAttribute("imagenes", servicio.imagenesDe(id, principal.getName()));
-        preparar(model, "editar", "/publicacion/" + id + "/editar");
+        preparar(model, "editar", "/publicacion/" + id + "/editar", "/publicacion/" + id);
         return "publicacion/formulario";
     }
 
@@ -87,7 +87,7 @@ public class PublicacionController {
             }
         }
         model.addAttribute("imagenes", servicio.imagenesDe(id, principal.getName()));
-        preparar(model, "editar", "/publicacion/" + id + "/editar");
+        preparar(model, "editar", "/publicacion/" + id + "/editar", "/publicacion/" + id);
         model.addAttribute("fotosPerdidas", hayArchivos(fotos));
         return "publicacion/formulario";
     }
@@ -119,14 +119,16 @@ public class PublicacionController {
     public String cambiarEstado(@PathVariable Long id, @RequestParam String accion,
                                 Principal principal, RedirectAttributes ra) {
         ra.addFlashAttribute("exito", servicio.cambiarEstado(id, principal.getName(), accion));
-        return "redirect:/mis-publicaciones";
+        return "eliminar".equals(accion) ? "redirect:/" : "redirect:/mis-publicaciones";
     }
 
     // ------------------------------------------------------------------ ayudas
 
-    private void preparar(Model model, String modo, String accion) {
+    private void preparar(Model model, String modo, String accion, String urlVolver) {
         model.addAttribute("modo", modo);
         model.addAttribute("accion", accion);
+        model.addAttribute("urlVolver", urlVolver);
+        model.addAttribute("urlEliminar", accion.replace("/editar", "/estado"));
         model.addAttribute("categorias", catalogo.categorias());
         model.addAttribute("tipos", TipoOferta.values());
         model.addAttribute("condiciones", Condicion.values());

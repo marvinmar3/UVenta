@@ -66,12 +66,18 @@ public class CatalogoService {
 
     @Transactional(readOnly = true)
     public DetallePublicacion detalle(Long id, String correoSolicitante) {
+        return detalle(id, correoSolicitante, false);
+    }
+
+    /** Con {@code moderador = true} (administradores) también se ven las pausadas y ocultas, pero no las eliminadas. */
+    @Transactional(readOnly = true)
+    public DetallePublicacion detalle(Long id, String correoSolicitante, boolean moderador) {
         Publicacion p = publicaciones.findById(id)
                 .filter(x -> x.getEstado() != EstadoPublicacion.ELIMINADA)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         boolean propia = p.getUsuario().getCorreoInstitucional().equalsIgnoreCase(correoSolicitante);
         boolean visible = p.getEstado() == EstadoPublicacion.ACTIVA || p.getEstado() == EstadoPublicacion.RESERVADA;
-        if (!propia && !visible) throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        if (!propia && !visible && !moderador) throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         boolean destacada = publicaciones.idsDestacadasVigentes().contains(id);
         return DetallePublicacion.de(p, destacada, propia);
     }
