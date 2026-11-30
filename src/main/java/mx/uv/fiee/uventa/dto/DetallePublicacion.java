@@ -2,6 +2,8 @@ package mx.uv.fiee.uventa.dto;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import lombok.Builder;
 import lombok.Getter;
@@ -31,6 +33,7 @@ public class DetallePublicacion {
     private final String iniciales;
     private final String carreraVendedor;
     private final Instant fecha;
+    private final Instant destacadaHasta;
     private final List<String> imagenes;
     private final boolean destacada;
     private final boolean propia;
@@ -40,6 +43,11 @@ public class DetallePublicacion {
 
     public String getPrecioTexto() { return Formato.precioTexto(tipo, precio); }
     public String getHace() { return Formato.hace(fecha); }
+    public String getDestacadaHastaTexto() {
+        return destacadaHasta == null ? null
+                : DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")
+                        .withZone(ZoneId.of("America/Mexico_City")).format(destacadaHasta);
+    }
 
     public static DetallePublicacion de(Publicacion p, boolean destacada, boolean propia) {
         Usuario u = p.getUsuario();
@@ -60,6 +68,7 @@ public class DetallePublicacion {
                 .iniciales(Formato.iniciales(u.getNombre(), u.getApellidos()))
                 .carreraVendedor(u.getCarrera() == null ? null : u.getCarrera().getNombre())
                 .fecha(p.getFechaPublicacion())
+                .destacadaHasta(p.getDestacadaHasta())
                 .imagenes(p.getImagenes().stream().map(ImagenPublicacion::getUrl).toList())
                 .destacada(destacada)
                 .propia(propia)

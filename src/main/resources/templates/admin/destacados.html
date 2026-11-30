@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Destacados · Administración')}"></head>
+<body class="has-tabbar">
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="container py-4">
+  <div class="uv-admin">
+    <aside th:replace="~{fragments/admin :: menu}"></aside>
+    <section>
+      <th:block th:replace="~{fragments/admin :: avisos}"></th:block>
+      <h1 class="h4 fw-bold mb-3">Solicitudes de destacados</h1>
+      <div class="uv-empty text-center py-5" th:if="${#lists.isEmpty(solicitudes)}">
+        <i class="bi bi-stars display-5"></i><p class="fw-bold mt-2 mb-0">No hay solicitudes.</p>
+      </div>
+      <article class="uv-panel" th:each="s : ${solicitudes}">
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+          <span class="uv-estado" th:classappend="${s.estado.name() == 'PENDIENTE'} ? 'uv-estado--pausada' : (${s.estado.name() == 'APROBADA'} ? 'uv-estado--activa' : 'uv-estado--oculta')"
+                th:text="${s.estado}">PENDIENTE</span>
+          <strong th:text="${s.publicacion.titulo}">Publicación</strong>
+          <span class="ms-auto fw-bold" th:text="'$' + ${#numbers.formatDecimal(s.monto, 1, 2)} + ' MXN'">$15 MXN</span>
+        </div>
+        <p class="small uv-muted mb-2">
+          Usuario: <span th:text="${s.usuario.nombre + ' ' + s.usuario.apellidos}">Usuario</span>
+          · <span th:text="${s.dias} + ' días'">3 días</span>
+          · Referencia: <strong th:text="${s.referencia}">UV-PUB</strong>
+          · Recibida: <span th:text="${s.fechaSolicitudTexto}">Fecha</span>
+        </p>
+        <a class="btn btn-light btn-sm mb-3" th:href="${s.comprobanteUrl}" target="_blank" rel="noopener">
+          <i class="bi bi-image"></i> Ver comprobante
+        </a>
+        <p class="small text-danger mb-2" th:if="${s.motivoRechazo != null}" th:text="${s.motivoRechazo}"></p>
+        <div class="d-flex flex-wrap gap-2" th:if="${s.estado.name() == 'PENDIENTE'}">
+          <form method="post" th:action="@{/admin/destacados/{id}/aprobar(id=${s.id})}">
+            <button class="btn btn-success btn-sm" type="submit"><i class="bi bi-check-lg"></i> Aprobar</button>
+          </form>
+          <form method="post" class="d-flex gap-2 flex-grow-1"
+                th:action="@{/admin/destacados/{id}/rechazar(id=${s.id})}">
+            <input class="form-control form-control-sm" name="motivo" maxlength="500" placeholder="Motivo opcional">
+            <button class="btn btn-outline-danger btn-sm text-nowrap" type="submit">Rechazar</button>
+          </form>
+        </div>
+      </article>
+    </section>
+  </div>
+</main>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

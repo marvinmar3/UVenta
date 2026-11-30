@@ -17,9 +17,11 @@ public interface PublicacionRepository
                 /*publicaciones de un usuario, de la mas nueva a la mas antigua, sin las eliminadas */
                 List<Publicacion> findByUsuarioIdAndEstadoNotOrderByFechaPublicacionDesc(Long usuarioId, EstadoPublicacion excluir);
 
-    /** Ids de publicaciones con un destacado vigente (pagado y sin vencer). */
-    @Query(value = "SELECT DISTINCT d.id_publicacion FROM destacado d "
-            + "WHERE d.estado = 'ACTIVO' AND d.fecha_fin > now()", nativeQuery = true)
+    /** Incluye destacados heredados y solicitudes aprobadas vigentes. */
+    @Query(value = "SELECT d.id_publicacion FROM destacado d "
+            + "WHERE d.estado = 'ACTIVO' AND d.fecha_fin > now() "
+            + "UNION SELECT p.id_publicacion FROM publicacion p WHERE p.destacada_hasta > now()",
+            nativeQuery = true)
     List<Long> idsDestacadasVigentes();
 
     long countByUsuarioIdAndEstadoIn(Long usuarioId, Collection<EstadoPublicacion> estados);

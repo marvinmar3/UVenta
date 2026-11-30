@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Destacar publicación')}"></head>
+<body class="has-tabbar">
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="container py-4" style="max-width: 760px;">
+  <a class="small fw-bold text-decoration-none" th:href="@{/mis-publicaciones}"><i class="bi bi-arrow-left"></i> Mis publicaciones</a>
+  <h1 class="h3 fw-bold mt-3">Destacar publicación</h1>
+  <p class="uv-muted">Tu publicación aparecerá primero durante el periodo elegido después de que administración verifique el pago.</p>
+  <div class="alert alert-warning" role="alert" th:if="${aviso}" th:text="${aviso}"></div>
+  <div class="uv-panel">
+    <h2 class="h5 fw-bold" th:text="${tituloPublicacion}">Publicación</h2>
+    <h3 class="h6 fw-bold mt-4">1. Elige un plan</h3>
+    <form method="post" enctype="multipart/form-data"
+          th:action="@{/publicaciones/{id}/destacar(id=${publicacionId})}">
+      <input type="hidden" name="referencia" th:value="${referencia}">
+      <div class="row g-2">
+        <div class="col-sm-6" th:each="plan : ${planes}">
+          <label class="uv-plan w-100">
+            <input class="form-check-input me-2" type="radio" name="dias" th:value="${plan.dias}" required>
+            <strong th:text="${plan.dias} + ' días'">3 días</strong>
+            <span class="ms-auto" th:text="'$' + ${#numbers.formatDecimal(plan.monto, 1, 2)} + ' MXN'">$15.00 MXN</span>
+          </label>
+        </div>
+      </div>
+
+      <h3 class="h6 fw-bold mt-4">2. Realiza la transferencia SPEI</h3>
+      <dl class="row small mb-0">
+        <dt class="col-4">Banco</dt><dd class="col-8" th:text="${banco}">Banco</dd>
+        <dt class="col-4">Titular</dt><dd class="col-8" th:text="${titular}">Titular</dd>
+        <dt class="col-4">CLABE</dt><dd class="col-8 fw-bold" th:text="${clabe}">CLABE</dd>
+        <dt class="col-4">Concepto</dt><dd class="col-8 fw-bold" th:text="${referencia}">Referencia</dd>
+      </dl>
+      <div class="alert alert-warning small mt-2 mb-0">
+        Los datos bancarios mostrados son ejemplos hasta que se configuren
+        <code>UVENTA_PAGO_BANCO</code>, <code>UVENTA_PAGO_CLABE</code> y <code>UVENTA_PAGO_TITULAR</code>.
+      </div>
+      <p class="small uv-muted">Usa la referencia exacta como concepto de pago. La solicitud se revisará manualmente.</p>
+
+      <h3 class="h6 fw-bold mt-4">3. Sube el comprobante</h3>
+      <label class="form-label" for="comprobante">Imagen JPG o PNG (máximo 5 MB)</label>
+      <input class="form-control" id="comprobante" type="file" name="comprobante"
+             accept="image/jpeg,image/png,.jpg,.jpeg,.png" required>
+      <div class="d-flex flex-wrap gap-2 mt-4">
+        <button class="btn btn-primary" type="submit"><i class="bi bi-send"></i> Enviar solicitud</button>
+        <a class="btn btn-light" th:href="@{/mis-publicaciones}">Cancelar</a>
+      </div>
+    </form>
+  </div>
+</main>
+
+<nav th:replace="~{fragments/layout :: tabbar('publicar')}"></nav>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

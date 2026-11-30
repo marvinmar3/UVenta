@@ -40,7 +40,10 @@
       <div class="d-flex flex-wrap gap-2 mb-2">
         <span class="uv-chip"><i class="bi" th:classappend="${p.tipo.icono}"></i> <span th:text="${p.tipo.etiqueta}">Venta</span></span>
         <span class="uv-chip"><i class="bi" th:classappend="${p.categoriaIcono}"></i> <span th:text="${p.categoria}">Categoría</span></span>
-        <span class="uv-chip" th:if="${p.destacada}"><i class="bi bi-star-fill text-warning"></i> Destacado</span>
+        <span class="uv-chip" th:if="${p.destacada}">
+          <i class="bi bi-star-fill text-warning"></i>
+          <span th:text="${p.destacadaHastaTexto != null} ? 'Destacado hasta ' + ${p.destacadaHastaTexto} : 'Destacado'">Destacado</span>
+        </span>
       </div>
 
       <h1 class="h3 fw-bold" th:text="${p.titulo}">Título</h1>

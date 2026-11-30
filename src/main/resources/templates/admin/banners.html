@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Banners · Administración')}"></head>
+<body class="has-tabbar">
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="container py-4">
+  <div class="uv-admin">
+    <aside th:replace="~{fragments/admin :: menu}"></aside>
+    <section>
+      <th:block th:replace="~{fragments/admin :: avisos}"></th:block>
+      <h1 class="h4 fw-bold mb-3">Banners publicitarios</h1>
+      <div class="row g-3">
+        <div class="col-xl-7">
+          <div class="uv-empty text-center py-5" th:if="${#lists.isEmpty(banners)}">
+            <i class="bi bi-image display-5"></i><p class="fw-bold mt-2 mb-0">Aún no hay banners.</p>
+          </div>
+          <div class="uv-tabla table-responsive" th:unless="${#lists.isEmpty(banners)}">
+            <table class="table align-middle">
+              <thead><tr><th>Banner</th><th>Vigencia</th><th>Orden</th><th>Estado</th><th>Acciones</th></tr></thead>
+              <tbody>
+              <tr th:each="b : ${banners}">
+                <td><img class="uv-admin-banner-thumb" th:src="${b.imagenUrl}" th:alt="${b.titulo}">
+                  <strong th:text="${b.titulo}">Banner</strong></td>
+                <td class="small" th:text="${b.fechaInicio} + ' – ' + ${b.fechaFin}">Fechas</td>
+                <td th:text="${b.orden}">0</td>
+                <td><span class="uv-estado" th:classappend="${b.activo} ? 'uv-estado--activa' : 'uv-estado--pausada'"
+                          th:text="${b.activo} ? 'Activo' : 'Inactivo'">Activo</span></td>
+                <td class="text-nowrap">
+                  <a class="btn btn-light btn-sm" th:href="@{/admin/banners(editar=${b.id})}" aria-label="Editar"><i class="bi bi-pencil"></i></a>
+                  <form class="d-inline" method="post" th:action="@{/admin/banners/{id}/activo(id=${b.id})}">
+                    <input type="hidden" name="activo" th:value="${!b.activo}">
+                    <button class="btn btn-outline-secondary btn-sm" type="submit"
+                            th:text="${b.activo} ? 'Desactivar' : 'Activar'">Desactivar</button>
+                  </form>
+                  <form class="d-inline" method="post" th:action="@{/admin/banners/{id}/eliminar(id=${b.id})}"
+                        onsubmit="return confirm('¿Eliminar este banner?');">
+                    <button class="btn btn-outline-danger btn-sm" type="submit" aria-label="Eliminar"><i class="bi bi-trash"></i></button>
+                  </form>
+                </td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="col-xl-5">
+          <form class="uv-panel mt-0" method="post" enctype="multipart/form-data"
+                th:action="@{/admin/banners}" th:object="${form}">
+            <h2 class="h6 fw-bold" th:text="*{id == null} ? 'Crear banner' : 'Editar banner'">Crear banner</h2>
+            <div class="alert alert-danger" th:if="${errorGeneral}" th:text="${errorGeneral}"></div>
+            <input type="hidden" th:field="*{id}">
+            <label class="form-label fw-bold" for="titulo">Título</label>
+            <input class="form-control mb-2" id="titulo" th:field="*{titulo}" maxlength="160" th:errorclass="is-invalid">
+            <div class="invalid-feedback" th:errors="*{titulo}"></div>
+            <label class="form-label fw-bold" for="enlaceUrl">Enlace (opcional)</label>
+            <input class="form-control mb-2" id="enlaceUrl" th:field="*{enlaceUrl}" maxlength="1000" placeholder="https://...">
+            <label class="form-label fw-bold" for="imagen">Imagen <span class="fw-normal uv-muted">(JPG/PNG, máximo 5 MB)</span></label>
+            <input class="form-control mb-2" id="imagen" type="file" name="imagen" accept="image/jpeg,image/png,.jpg,.jpeg,.png"
+                   th:required="*{id == null}">
+            <div class="row g-2">
+              <div class="col-6"><label class="form-label fw-bold" for="fechaInicio">Desde</label>
+                <input class="form-control" id="fechaInicio" type="date" th:field="*{fechaInicio}" th:errorclass="is-invalid"></div>
+              <div class="col-6"><label class="form-label fw-bold" for="fechaFin">Hasta</label>
+                <input class="form-control" id="fechaFin" type="date" th:field="*{fechaFin}" th:errorclass="is-invalid"></div>
+            </div>
+            <label class="form-label fw-bold mt-2" for="orden">Orden</label>
+            <input class="form-control mb-3" id="orden" type="number" min="0" th:field="*{orden}">
+            <button class="btn btn-primary" type="submit" th:text="*{id == null} ? 'Crear banner' : 'Guardar cambios'">Crear</button>
+            <a class="btn btn-light" th:if="*{id != null}" th:href="@{/admin/banners}">Cancelar</a>
+          </form>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

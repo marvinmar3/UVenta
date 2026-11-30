@@ -40,7 +40,13 @@
           <span class="uv-estado" th:classappend="'uv-estado--' + ${p.estado.clase}" th:text="${p.estado.etiqueta}">Activa</span>
           <span class="uv-estado uv-estado--oculta" th:if="${p.oculta}"
                 th:title="${p.motivoModeracion}"><i class="bi bi-shield-exclamation me-1"></i>Oculta por moderación</span>
-          <span class="uv-chip uv-chip--sm" th:if="${p.destacada}"><i class="bi bi-star-fill text-warning"></i> Destacado</span>
+          <span class="uv-chip uv-chip--sm" th:if="${p.destacada}">
+            <i class="bi bi-star-fill text-warning"></i>
+            <span th:text="${p.destacadaHastaTexto != null} ? 'Destacado hasta ' + ${p.destacadaHastaTexto} : 'Destacado'">Destacado</span>
+          </span>
+          <span class="uv-estado uv-estado--pausada" th:if="${solicitudesDestacadoPendientes.contains(p.id)}">
+            <i class="bi bi-hourglass-split me-1"></i>En revisión
+          </span>
         </div>
         <h2 class="uv-fila__titulo"><a th:href="@{/publicacion/{id}(id=${p.id})}" th:text="${p.titulo}">Título</a></h2>
         <div class="small uv-muted">
@@ -52,6 +58,11 @@
       </div>
 
       <div class="uv-fila__acciones">
+        <a class="btn btn-outline-warning btn-sm"
+           th:if="${p.estado.name() == 'ACTIVA' and !p.destacada and !solicitudesDestacadoPendientes.contains(p.id)}"
+           th:href="@{/publicaciones/{id}/destacar(id=${p.id})}">
+          <i class="bi bi-stars"></i> Destacar
+        </a>
         <a class="btn btn-light btn-sm" th:href="@{/publicacion/{id}(id=${p.id})}"><i class="bi bi-eye"></i> Ver</a>
         <a class="btn btn-light btn-sm" th:href="@{/publicacion/{id}/editar(id=${p.id})}"><i class="bi bi-pencil"></i> Editar</a>
         <div class="dropdown">

@@ -2,6 +2,8 @@ package mx.uv.fiee.uventa.dto;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import lombok.Builder;
 import lombok.Getter;
 import mx.uv.fiee.uventa.model.EstadoPublicacion;
@@ -26,6 +28,7 @@ public class TarjetaPublicacion {
     private final String vendedor;
     private final String iniciales;
     private final Instant fecha;
+    private final Instant destacadaHasta;
     private final String imagenUrl;
     private final boolean destacada;
     private final EstadoPublicacion estado;
@@ -35,6 +38,11 @@ public class TarjetaPublicacion {
     public String getPrecioTexto() { return Formato.precioTexto(tipo, precio); }
     public String getMeta() { return Formato.meta(materia, semestre); }
     public String getHace() { return Formato.hace(fecha); }
+    public String getDestacadaHastaTexto() {
+        return destacadaHasta == null ? null
+                : DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")
+                        .withZone(ZoneId.of("America/Mexico_City")).format(destacadaHasta);
+    }
 
     public static TarjetaPublicacion de(Publicacion p, boolean destacada) {
         Usuario u = p.getUsuario();
@@ -52,6 +60,7 @@ public class TarjetaPublicacion {
                 .vendedor(Formato.nombreCorto(u.getNombre(), u.getApellidos()))
                 .iniciales(Formato.iniciales(u.getNombre(), u.getApellidos()))
                 .fecha(p.getFechaPublicacion())
+                .destacadaHasta(p.getDestacadaHasta())
                 .imagenUrl(p.getImagenes().isEmpty() ? null : p.getImagenes().get(0).getUrl())
                 .destacada(destacada)
                 .estado(p.getEstado())

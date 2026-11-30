@@ -115,6 +115,11 @@
 .tone-4 { background: #DDF3F3; color: #0E7C86; } .tone-5 { background: #FCE4EC; color: #B83A63; }
 .uv-badge { position: absolute; display: inline-flex; align-items: center; gap: .3rem; font-size: .74rem; font-weight: 800; border-radius: 999px; padding: .22rem .6rem; }
 .uv-badge--feat { top: .6rem; left: .6rem; background: var(--uv-orange); color: #1b1208; }
+.uv-banners { display: grid; gap: .75rem; }
+.uv-banner { overflow: hidden; border: 1px solid var(--uv-line); border-radius: var(--uv-radius); background: #fff; }
+.uv-banner img { display: block; width: 100%; max-height: 220px; object-fit: cover; }
+.uv-plan { display: flex; align-items: center; gap: .5rem; border: 1px solid var(--uv-line); border-radius: 12px; padding: .8rem; cursor: pointer; }
+.uv-admin-banner-thumb { width: 56px; height: 40px; margin-right: .4rem; border-radius: 6px; object-fit: cover; }
 .uv-badge--tipo { bottom: .6rem; left: .6rem; box-shadow: 0 2px 8px rgba(0, 0, 0, .12); }
 .uv-badge--tipo.is-venta { background: #fff; color: #17603f; }
 .uv-badge--tipo.is-donacion { background: #fff; color: var(--uv-orange-dark); }

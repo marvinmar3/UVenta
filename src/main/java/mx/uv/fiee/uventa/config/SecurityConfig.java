@@ -97,7 +97,7 @@ public class SecurityConfig {
             throws Exception {
         http
             .authorizeHttpRequests(a -> a
-                .requestMatchers("/", "/login", "/error", "/oauth2/**", "/login/oauth2/**",
+                .requestMatchers("/", "/login", "/error", "/anunciate", "/oauth2/**", "/login/oauth2/**",
                                  "/css/**", "/js/**", "/img/**", "/intro/**", "/favicon.ico").permitAll()
                 .requestMatchers("/admin/**").hasRole("ADMIN")
                 .anyRequest().authenticated())

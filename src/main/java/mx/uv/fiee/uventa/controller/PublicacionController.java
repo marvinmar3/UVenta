@@ -13,6 +13,7 @@ import mx.uv.fiee.uventa.model.Condicion;
 import mx.uv.fiee.uventa.model.EstadoPublicacion;
 import mx.uv.fiee.uventa.model.TipoOferta;
 import mx.uv.fiee.uventa.service.CatalogoService;
+import mx.uv.fiee.uventa.service.DestacadoService;
 import mx.uv.fiee.uventa.service.PublicacionException;
 import mx.uv.fiee.uventa.service.PublicacionService;
 import mx.uv.fiee.uventa.util.PuntosEntrega;
@@ -33,6 +34,7 @@ public class PublicacionController {
 
     private final PublicacionService servicio;
     private final CatalogoService catalogo;
+    private final DestacadoService destacados;
 
     // ---------------------------------------------------------------- publicar
 
@@ -112,6 +114,7 @@ public class PublicacionController {
                 + conteo.getOrDefault(EstadoPublicacion.RESERVADA, 0L));
         model.addAttribute("nPausadas", conteo.getOrDefault(EstadoPublicacion.PAUSADA, 0L));
         model.addAttribute("nFinalizadas", conteo.getOrDefault(EstadoPublicacion.FINALIZADA, 0L));
+        model.addAttribute("solicitudesDestacadoPendientes", destacados.idsPendientes(principal.getName()));
         return "publicacion/mis-publicaciones";
     }
 

@@ -7,6 +7,17 @@
 <main class="container">
 
   <div class="alert alert-success mt-3" role="status" th:if="${exito}" th:text="${exito}"></div>
+  <section class="uv-banners mt-3" th:if="${!#lists.isEmpty(banners)}" aria-label="Anuncios">
+    <article class="uv-banner" th:each="banner : ${banners}">
+      <a th:if="${banner.enlaceUrl != null}" th:href="${banner.enlaceUrl}" target="_blank" rel="noopener">
+        <img th:src="${banner.imagenUrl}" th:alt="${banner.titulo}" loading="lazy">
+      </a>
+      <img th:unless="${banner.enlaceUrl != null}" th:src="${banner.imagenUrl}" th:alt="${banner.titulo}" loading="lazy">
+    </article>
+  </section>
+  <p class="small text-end mb-0" th:if="${!#lists.isEmpty(banners)}">
+    <a class="uv-muted" th:href="@{/anunciate}">Anúnciate en UVenta</a>
+  </p>
 
   <!-- Portada: solo cuando no hay búsqueda ni filtros -->
   <section class="uv-hero" th:unless="${filtrado}">

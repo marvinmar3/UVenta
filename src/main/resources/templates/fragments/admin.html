@@ -9,6 +9,8 @@
   <a th:href="@{/admin/reportes}" th:classappend="${seccion == 'reportes'} ? 'is-active'"><i class="bi bi-flag"></i>Reportes
     <span class="badge rounded-pill text-bg-danger" th:if="${reportesAbiertos > 0}" th:text="${reportesAbiertos}">0</span></a>
   <a th:href="@{/admin/publicaciones}" th:classappend="${seccion == 'publicaciones'} ? 'is-active'"><i class="bi bi-box-seam"></i>Publicaciones</a>
+  <a th:href="@{/admin/destacados}" th:classappend="${seccion == 'destacados'} ? 'is-active'"><i class="bi bi-stars"></i>Destacados</a>
+  <a th:href="@{/admin/banners}" th:classappend="${seccion == 'banners'} ? 'is-active'"><i class="bi bi-images"></i>Banners</a>
   <a th:href="@{/admin/usuarios}" th:classappend="${seccion == 'usuarios'} ? 'is-active'"><i class="bi bi-people"></i>Usuarios</a>
   <a th:href="@{/admin/categorias}" th:classappend="${seccion == 'categorias'} ? 'is-active'"><i class="bi bi-tags"></i>Categorías</a>
 </aside>

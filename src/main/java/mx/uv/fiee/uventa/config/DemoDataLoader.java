@@ -167,6 +167,7 @@ public class DemoDataLoader implements ApplicationRunner {
         Instant fecha = Instant.now().minus(Duration.ofDays(diasAtras)).minus(Duration.ofMinutes(7L * contador));
         p.setFechaPublicacion(fecha);
         p.setFechaActualizacion(fecha);
+        if (destacada) p.setDestacadaHasta(Instant.now().plus(Duration.ofDays(7)));
         agregarImagenDemo(p);
         publicaciones.save(p);
         contador++;

@@ -55,6 +55,9 @@ public class Publicacion {
     @Column(name = "fecha_actualizacion", nullable = false)
     private Instant fechaActualizacion = Instant.now();
 
+    @Column(name = "destacada_hasta")
+    private Instant destacadaHasta;
+
     @Column(length = 120)
     private String materia;
 

@@ -6,6 +6,7 @@ import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.time.Instant;
 import lombok.RequiredArgsConstructor;
 import mx.uv.fiee.uventa.dto.DetallePublicacion;
 import mx.uv.fiee.uventa.dto.FiltroCatalogo;
@@ -19,7 +20,7 @@ import mx.uv.fiee.uventa.repository.CategoriaRepository;
 import mx.uv.fiee.uventa.repository.PublicacionRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Sort;
+import jakarta.persistence.criteria.Order;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -47,7 +48,7 @@ public class CatalogoService {
     @Transactional(readOnly = true)
     public Page<TarjetaPublicacion> buscar(FiltroCatalogo f) {
         Set<Long> destacadas = new HashSet<>(publicaciones.idsDestacadasVigentes());
-        PageRequest pagina = PageRequest.of(Math.max(f.getPage(), 0), POR_PAGINA, orden(f.getOrden()));
+        PageRequest pagina = PageRequest.of(Math.max(f.getPage(), 0), POR_PAGINA);
         return publicaciones.findAll(especificacion(f), pagina)
                 .map(p -> TarjetaPublicacion.de(p, destacadas.contains(p.getId())));
     }
@@ -56,9 +57,11 @@ public class CatalogoService {
     public List<TarjetaPublicacion> destacadas(int max) {
         List<Long> ids = publicaciones.idsDestacadasVigentes();
         if (ids.isEmpty()) return List.of();
+        Instant ahora = Instant.now();
         return publicaciones.findAllById(ids).stream()
                 .filter(p -> p.getEstado() == EstadoPublicacion.ACTIVA)
-                .sorted(Comparator.comparing(Publicacion::getFechaPublicacion).reversed())
+                .filter(p -> p.getDestacadaHasta() != null && p.getDestacadaHasta().isAfter(ahora))
+                .sorted(Comparator.comparing(Publicacion::getDestacadaHasta).reversed())
                 .limit(max)
                 .map(p -> TarjetaPublicacion.de(p, true))
                 .toList();
@@ -80,12 +83,6 @@ public class CatalogoService {
         if (!propia && !visible && !moderador) throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         boolean destacada = publicaciones.idsDestacadasVigentes().contains(id);
         return DetallePublicacion.de(p, destacada, propia);
-    }
-
-    private static Sort orden(String orden) {
-        if ("precio_asc".equals(orden)) return Sort.by("precio").ascending().and(Sort.by("id").descending());
-        if ("precio_desc".equals(orden)) return Sort.by("precio").descending().and(Sort.by("id").descending());
-        return Sort.by("fechaPublicacion").descending().and(Sort.by("id").descending());
     }
 
     private static Specification<Publicacion> especificacion(FiltroCatalogo f) {
@@ -114,6 +111,23 @@ public class CatalogoService {
             }
             if (f.getPrecioMax() != null) {
                 ps.add(cb.lessThanOrEqualTo(root.<java.math.BigDecimal>get("precio"), f.getPrecioMax()));
+            }
+
+            var prioridad = cb.<Integer>selectCase()
+                    .when(cb.greaterThan(root.<Instant>get("destacadaHasta"), Instant.now()), 1)
+                    .otherwise(0);
+            List<Order> orden = new ArrayList<>();
+            orden.add(cb.desc(prioridad));
+            if ("precio_asc".equals(f.getOrden())) {
+                orden.add(cb.asc(root.get("precio")));
+            } else if ("precio_desc".equals(f.getOrden())) {
+                orden.add(cb.desc(root.get("precio")));
+            } else {
+                orden.add(cb.desc(root.get("fechaPublicacion")));
+            }
+            orden.add(cb.desc(root.get("id")));
+            if (!Long.class.equals(query.getResultType()) && !long.class.equals(query.getResultType())) {
+                query.orderBy(orden);
             }
             return cb.and(ps.toArray(new Predicate[0]));
         };

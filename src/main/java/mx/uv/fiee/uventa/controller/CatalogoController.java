@@ -7,6 +7,7 @@ import lombok.RequiredArgsConstructor;
 import mx.uv.fiee.uventa.dto.FiltroCatalogo;
 import mx.uv.fiee.uventa.model.TipoOferta;
 import mx.uv.fiee.uventa.service.CatalogoService;
+import mx.uv.fiee.uventa.service.BannerService;
 import mx.uv.fiee.uventa.service.FavoritoService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -22,6 +23,7 @@ public class CatalogoController {
 
     private final CatalogoService catalogo;
     private final FavoritoService favoritos;
+    private final BannerService banners;
 
     /**
      * Página principal. Sin sesión muestra la intro de bienvenida (con acceso a iniciar sesión y registro);
@@ -39,6 +41,7 @@ public class CatalogoController {
         model.addAttribute("carreras", catalogo.carreras());
         model.addAttribute("tipos", TipoOferta.values());
         model.addAttribute("destacadas", filtrado ? List.of() : catalogo.destacadas(8));
+        model.addAttribute("banners", banners.vigentes());
         model.addAttribute("filtrado", filtrado);
         model.addAttribute("base", "/?" + consulta(f));
         model.addAttribute("favIds", favoritos.ids(principal.getName()));

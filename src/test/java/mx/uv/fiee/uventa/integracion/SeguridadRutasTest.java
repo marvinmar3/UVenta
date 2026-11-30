@@ -71,7 +71,7 @@ class SeguridadRutasTest extends IntegracionBase {
     // ------------------------------------------------------------- anónimos
 
     @ParameterizedTest
-    @ValueSource(strings = {"/login", "/css/uventa.css", "/img/logo.svg"})
+    @ValueSource(strings = {"/login", "/anunciate", "/css/uventa.css", "/img/logo.svg"})
     void paginasPublicasNoPidenSesion(String ruta) throws Exception {
         mvc.perform(get(ruta)).andExpect(status().isOk());
     }
@@ -100,7 +100,8 @@ class SeguridadRutasTest extends IntegracionBase {
     // -------------------------------------------------------- usuario normal
 
     @ParameterizedTest
-    @ValueSource(strings = {"/admin", "/admin/reportes", "/admin/publicaciones", "/admin/usuarios", "/admin/categorias"})
+    @ValueSource(strings = {"/admin", "/admin/reportes", "/admin/publicaciones", "/admin/usuarios", "/admin/categorias",
+                            "/admin/destacados", "/admin/banners"})
     void unUsuarioNormalNoEntraAlPanel(String ruta) throws Exception {
         mvc.perform(get(ruta).with(comoUsuario())).andExpect(status().isForbidden());
     }
@@ -179,7 +180,8 @@ class SeguridadRutasTest extends IntegracionBase {
         mvc.perform(get("/mis-publicaciones").with(comoUsuario()))
                 .andExpect(status().isOk())
                 .andExpect(view().name("publicacion/mis-publicaciones"))
-                .andExpect(content().string(containsString(TipoOferta.VENTA.getFinalizador())));
+                .andExpect(content().string(containsString(TipoOferta.VENTA.getFinalizador())))
+                .andExpect(content().string(containsString("Destacar")));
     }
 
     // ------------------------------------------------------------ administrador
@@ -202,6 +204,10 @@ class SeguridadRutasTest extends IntegracionBase {
                 .andExpect(status().isOk()).andExpect(view().name("admin/usuarios"));
         mvc.perform(get("/admin/categorias").with(comoAdmin()))
                 .andExpect(status().isOk()).andExpect(view().name("admin/categorias"));
+        mvc.perform(get("/admin/destacados").with(comoAdmin()))
+                .andExpect(status().isOk()).andExpect(view().name("admin/destacados"));
+        mvc.perform(get("/admin/banners").with(comoAdmin()))
+                .andExpect(status().isOk()).andExpect(view().name("admin/banners"));
         mvc.perform(get("/admin/categorias").param("editar", categoria().getId().toString()).with(comoAdmin()))
                 .andExpect(status().isOk());
     }

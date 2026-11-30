@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Anúnciate en UVenta')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<main class="container py-5" style="max-width: 760px;">
+  <a class="small fw-bold text-decoration-none" th:href="@{/}"><i class="bi bi-arrow-left"></i> Volver a UVenta</a>
+  <section class="uv-panel mt-3">
+    <span class="uv-eyebrow"><i class="bi bi-megaphone"></i> Publicidad local</span>
+    <h1 class="h3 fw-bold mt-2">Anúnciate en UVenta</h1>
+    <p>Promociona tu negocio o servicio local ante la comunidad de la Universidad Veracruzana. Los banners se muestran en el catálogo durante las fechas acordadas.</p>
+    <p class="mb-0">Para consultar espacios y disponibilidad, escribe a
+      <a class="fw-bold" href="mailto:uventauv@gmail.com">uventauv@gmail.com</a>.</p>
+  </section>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>
