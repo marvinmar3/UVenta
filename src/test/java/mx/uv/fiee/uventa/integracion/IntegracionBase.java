@@ -3,6 +3,7 @@ package mx.uv.fiee.uventa.integracion;
 import java.math.BigDecimal;
 import java.util.UUID;
 import mx.uv.fiee.uventa.model.Categoria;
+import mx.uv.fiee.uventa.model.Condicion;
 import mx.uv.fiee.uventa.model.EstadoPublicacion;
 import mx.uv.fiee.uventa.model.Publicacion;
 import mx.uv.fiee.uventa.model.Reporte;
@@ -16,7 +17,6 @@ import mx.uv.fiee.uventa.repository.ReporteRepository;
 import mx.uv.fiee.uventa.repository.UsuarioRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -29,13 +29,10 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional
 public abstract class IntegracionBase {
 
-    public static final String PASSWORD = "Secreta123!";
-
     @Autowired protected UsuarioRepository usuarios;
     @Autowired protected PublicacionRepository publicaciones;
     @Autowired protected ReporteRepository reportes;
     @Autowired protected CategoriaRepository categorias;
-    @Autowired protected PasswordEncoder encoder;
 
     /** Cuenta de personal UV (no exige matrícula ni carrera), verificada y activa. */
     protected Usuario usuario(String prefijo, Rol rol) {
@@ -43,7 +40,6 @@ public abstract class IntegracionBase {
         u.setNombre("Prueba");
         u.setApellidos(prefijo + " Integración");
         u.setCorreoInstitucional(prefijo + "-" + UUID.randomUUID().toString().substring(0, 8) + "@uv.mx");
-        u.setPasswordHash(encoder.encode(PASSWORD));
         u.setTipoUsuario(TipoUsuario.PERSONAL);
         u.setCorreoVerificado(true);
         u.setActivo(true);
@@ -67,6 +63,7 @@ public abstract class IntegracionBase {
         p.setTitulo("Calculadora de prueba " + UUID.randomUUID().toString().substring(0, 6));
         p.setDescripcion("Publicación creada por una prueba de integración.");
         p.setPrecio(new BigDecimal("150.00"));
+        p.setCondicion(Condicion.NUEVO);
         p.setEstado(EstadoPublicacion.ACTIVA);
         return publicaciones.saveAndFlush(p);
     }

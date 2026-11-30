@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Completar perfil')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="container py-4" style="max-width: 720px;">
+  <div class="card shadow-sm">
+    <div class="card-body p-4">
+      <h1 class="h3 fw-bold">Completa tu perfil</h1>
+      <p class="text-secondary">
+        Tu cuenta UV se verificó con Microsoft. Completa los datos académicos necesarios para publicar y conversar.
+      </p>
+      <div class="alert alert-warning" th:if="${requiereCompletar}">
+        Completa los datos obligatorios para poder publicar o iniciar conversaciones.
+      </div>
+
+      <div class="row g-3 mb-4">
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Nombre</label>
+          <input class="form-control" th:value="${usuario.nombre}" readonly>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Apellidos</label>
+          <input class="form-control" th:value="${usuario.apellidos}" readonly>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Correo institucional</label>
+          <input class="form-control" th:value="${usuario.correoInstitucional}" readonly>
+        </div>
+        <div class="col-md-6" th:if="${usuario.matricula != null}">
+          <label class="form-label fw-semibold">Matrícula</label>
+          <input class="form-control" th:value="${usuario.matricula}" readonly>
+        </div>
+      </div>
+
+      <form th:action="@{/completar-registro}" th:object="${form}" method="post" novalidate>
+        <div class="mb-3" th:if="${usuario.tipoUsuario.name() == 'ESTUDIANTE' or usuario.tipoUsuario.name() == 'EGRESADO'}">
+          <label for="idCarrera" class="form-label fw-semibold">Carrera</label>
+          <select id="idCarrera" class="form-select" th:field="*{idCarrera}" th:errorclass="is-invalid" required>
+            <option value="">Elige tu carrera</option>
+            <option th:each="carrera : ${carreras}" th:value="${carrera.id}" th:text="${carrera.nombre}"></option>
+          </select>
+          <div class="invalid-feedback" th:errors="*{idCarrera}"></div>
+        </div>
+
+        <div class="mb-3" th:if="${usuario.tipoUsuario.name() == 'EGRESADO'}">
+          <label for="anioEgreso" class="form-label fw-semibold">Año de egreso</label>
+          <select id="anioEgreso" class="form-select" th:field="*{anioEgreso}" th:errorclass="is-invalid" required>
+            <option value="">Elige el año</option>
+            <option th:each="anio : ${aniosEgreso}" th:value="${anio}" th:text="${anio}"></option>
+          </select>
+          <div class="invalid-feedback" th:errors="*{anioEgreso}"></div>
+        </div>
+
+        <div class="mb-3">
+          <label for="telefono" class="form-label fw-semibold">
+            Teléfono <span class="text-secondary fw-normal">(opcional)</span>
+          </label>
+          <input id="telefono" type="tel" class="form-control" th:field="*{telefono}"
+                 th:errorclass="is-invalid" maxlength="20" placeholder="228 123 4567" autocomplete="tel">
+          <div class="invalid-feedback" th:errors="*{telefono}"></div>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100">Guardar y continuar</button>
+      </form>
+    </div>
+  </div>
+</main>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

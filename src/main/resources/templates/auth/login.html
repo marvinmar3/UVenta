@@ -11,12 +11,9 @@
 <main class="container auth-wrap">
     <div class="card shadow-sm w-100" style="max-width: 440px">
         <div class="card-body p-4">
-            <h1 class = "h3 fw-bold">Entra a Uventa</h1>
-            <p class="text-secondary">Compra, vende y dona entre compañeros de tu facultad.</p>
+            <h1 class="h3 fw-bold">Entra a UVenta</h1>
+            <p class="text-secondary">Inicia sesión con tu cuenta Microsoft institucional.</p>
 
-            <div class="alert alert-success" th:if="${param.verificado}">
-                ¡Correo verificado! Ya puedes iniciar sesión.
-            </div>
             <div class="alert alert-info" th:if="${param.logout}">
                 Cerraste sesión. ¡Hasta pronto!
             </div>
@@ -26,41 +23,23 @@
             <div class="alert alert-warning" th:if="${param.inactiva}">
                 Esta cuenta está desactivada. Si quieres recuperarla, escribe al equipo de UVenta.
             </div>
-            <div class="alert alert-danger" th:if="${param.error}">
-                Correo o contraseña incorrectos.
-            </div>
-            <div class = "alert alert-warning" th:if="${param.pendiente}">
-                Aún no verificas tu correo. <a th:href="@{/verificar}">
-                    Verificar ahora
-                </a>
-            </div>
             <div class="alert alert-danger" th:if="${param['acceso-denegado']}">
-                Solo se permiten cuentas institucionales de la Universidad Veracruzana.
+                Acceso rechazado. Usa una cuenta UV con dominio @estudiantes.uv.mx, @egresados.uv.mx o @uv.mx.
             </div>
-            <div class="alert alert-danger" th:if="${param['usuario-no-registrado']}">
-                Tu cuenta Microsoft es institucional, pero todavía no está registrada en UVenta.
+            <div class="alert alert-danger" th:if="${param['datos-microsoft-incompletos']}">
+                Microsoft no proporcionó tu nombre y apellidos. Verifica los datos de tu perfil institucional e inténtalo de nuevo.
+            </div>
+            <div class="alert alert-danger" th:if="${param['matricula-registrada']}">
+                La matrícula de esta cuenta ya está asociada a otro perfil de UVenta. Contacta al equipo de soporte.
             </div>
             <div class="alert alert-danger" th:if="${param.oauth2error}">
                 No fue posible iniciar sesión con Microsoft. Inténtalo nuevamente.
             </div>
 
-            <form th:action="@{/login}" method="post">
-                <label for="correo" class="form-label fw-semibold mt-2">Correo institucional</label>
-                <input id="correo" name="correo" type="email" class="form-control" required autofocus autocomplete="username" placeholder="tu.matricula@estudiantes.uv.mx">
-                <label for="password" class="form-label fw-semibold mt-3">Contraseña</label>
-                <input id="password" name="password" type="password" class="form-control" required autocomplete="current-password">
-                <button type="submit" class="btn btn-primary w-100 mt-4">Entrar</button>
-            </form>
-
-            <div class ="text-center my-3 text-secondary">o</div>
             <a th:href="@{/oauth2/authorization/azure}"
-            class="btn btn-outline-primary w-100"><i class="bi bi-microsoft"></i> Iniciar sesión con Microsoft</a>
-
-            <div class="nota-confianza mt-4">
-                Solo entran personas pertenecientes a la Universidad Veracruzana (<b>@uv.mx</b>, <b>estudiantes.uv.mx</b>, <b>@egresados.uv.mx</b>)
-            </div>
-            <p class="text-center mt-3 mb-0">¿Primera vez? <a th:href="@{/registro}" class="fw-bold">Crea tu cuenta</a><br>
-            <a th:href="@{/verificar}" class="small">Verificar correo</a>
+               class="btn btn-primary w-100 mt-3"><i class="bi bi-microsoft"></i> Iniciar sesión con Microsoft</a>
+            <p class="text-center small text-secondary mt-4 mb-0">
+                Acceso exclusivo para la comunidad UV: estudiantes, egresados y personal con cuenta institucional.
             </p>
         </div>
     </div>

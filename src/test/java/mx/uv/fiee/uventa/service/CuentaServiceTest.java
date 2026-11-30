@@ -12,7 +12,6 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.Optional;
-import mx.uv.fiee.uventa.dto.PasswordForm;
 import mx.uv.fiee.uventa.dto.PerfilForm;
 import mx.uv.fiee.uventa.model.Carrera;
 import mx.uv.fiee.uventa.model.EstadoPublicacion;
@@ -27,49 +26,44 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-import org.springframework.security.crypto.password.PasswordEncoder;
 
 @ExtendWith(MockitoExtension.class)
 class CuentaServiceTest {
 
     private static final String CORREO = "zs21000001@estudiantes.uv.mx";
-    private static final String PASS = "secreta123";
 
     @Mock UsuarioRepository usuarios;
     @Mock CarreraRepository carreras;
     @Mock PublicacionRepository publicaciones;
     @Mock FavoritoRepository favoritos;
 
-    private final PasswordEncoder encoder = new BCryptPasswordEncoder(4); // rápido para pruebas
     private CuentaService servicio;
     private Usuario yo;
 
     @BeforeEach
     void preparar() {
-        servicio = new CuentaService(usuarios, carreras, publicaciones, favoritos, encoder);
+        servicio = new CuentaService(usuarios, carreras, publicaciones, favoritos);
         yo = new Usuario();
         yo.setId(1L);
         yo.setNombre("Ana");
         yo.setApellidos("López");
         yo.setCorreoInstitucional(CORREO);
         yo.setTipoUsuario(TipoUsuario.ESTUDIANTE);
-        yo.setPasswordHash(encoder.encode(PASS));
         lenient().when(usuarios.findByCorreoInstitucionalIgnoreCase(CORREO)).thenReturn(Optional.of(yo));
     }
 
     // ------------------------------------------------------------ perfil
 
     @Test
-    void actualizaNombreTelefonoYCarrera() {
+    void actualizaTelefonoYCarreraSinCambiarLaIdentidadDeMicrosoft() {
         Carrera carrera = carrera(3L, true);
         when(carreras.findById(3L)).thenReturn(Optional.of(carrera));
 
-        PerfilForm f = perfil("  Ana María ", " López Pérez ", " 228 123 4567 ", 3L);
+        PerfilForm f = perfil(" 228 123 4567 ", 3L);
         servicio.actualizarPerfil(CORREO, f);
 
-        assertThat(yo.getNombre()).isEqualTo("Ana María");
-        assertThat(yo.getApellidos()).isEqualTo("López Pérez");
+        assertThat(yo.getNombre()).isEqualTo("Ana");
+        assertThat(yo.getApellidos()).isEqualTo("López");
         assertThat(yo.getTelefono()).isEqualTo("228 123 4567");
         assertThat(yo.getCarrera()).isSameAs(carrera);
     }
@@ -79,14 +73,14 @@ class CuentaServiceTest {
         when(carreras.findById(3L)).thenReturn(Optional.of(carrera(3L, true)));
         yo.setTelefono("2281234567");
 
-        servicio.actualizarPerfil(CORREO, perfil("Ana", "López", "  ", 3L));
+        servicio.actualizarPerfil(CORREO, perfil("  ", 3L));
 
         assertThat(yo.getTelefono()).isNull();
     }
 
     @Test
     void estudianteSinCarreraEsError() {
-        assertThatThrownBy(() -> servicio.actualizarPerfil(CORREO, perfil("Ana", "López", null, null)))
+        assertThatThrownBy(() -> servicio.actualizarPerfil(CORREO, perfil(null, null)))
                 .isInstanceOf(CuentaException.class)
                 .extracting(e -> ((CuentaException) e).getCampo()).isEqualTo("idCarrera");
     }
@@ -94,14 +88,14 @@ class CuentaServiceTest {
     @Test
     void carreraInactivaEsError() {
         when(carreras.findById(9L)).thenReturn(Optional.of(carrera(9L, false)));
-        assertThatThrownBy(() -> servicio.actualizarPerfil(CORREO, perfil("Ana", "López", null, 9L)))
+        assertThatThrownBy(() -> servicio.actualizarPerfil(CORREO, perfil(null, 9L)))
                 .isInstanceOf(CuentaException.class);
     }
 
     @Test
     void egresadoRequiereAnioValido() {
         yo.setTipoUsuario(TipoUsuario.EGRESADO);
-        PerfilForm f = perfil("Ana", "López", null, 3L);
+        PerfilForm f = perfil(null, 3L);
         f.setAnioEgreso(1800);
         assertThatThrownBy(() -> servicio.actualizarPerfil(CORREO, f))
                 .isInstanceOf(CuentaException.class)
@@ -111,40 +105,9 @@ class CuentaServiceTest {
     @Test
     void personalNoNecesitaCarrera() {
         yo.setTipoUsuario(TipoUsuario.PERSONAL);
-        servicio.actualizarPerfil(CORREO, perfil("Luis", "Ruiz", null, null));
-        assertThat(yo.getNombre()).isEqualTo("Luis");
+        servicio.actualizarPerfil(CORREO, perfil(null, null));
+        assertThat(yo.getNombre()).isEqualTo("Ana");
         verify(carreras, never()).findById(anyLong());
-    }
-
-    // -------------------------------------------------------- contraseña
-
-    @Test
-    void cambiaLaContrasena() {
-        servicio.cambiarPassword(CORREO, pass(PASS, "nuevaClave99", "nuevaClave99"));
-        assertThat(encoder.matches("nuevaClave99", yo.getPasswordHash())).isTrue();
-    }
-
-    @Test
-    void rechazaContrasenaActualIncorrecta() {
-        String antes = yo.getPasswordHash();
-        assertThatThrownBy(() -> servicio.cambiarPassword(CORREO, pass("otra", "nuevaClave99", "nuevaClave99")))
-                .isInstanceOf(CuentaException.class)
-                .extracting(e -> ((CuentaException) e).getCampo()).isEqualTo("actual");
-        assertThat(yo.getPasswordHash()).isEqualTo(antes);
-    }
-
-    @Test
-    void rechazaConfirmacionDistinta() {
-        assertThatThrownBy(() -> servicio.cambiarPassword(CORREO, pass(PASS, "nuevaClave99", "nuevaClave98")))
-                .isInstanceOf(CuentaException.class)
-                .extracting(e -> ((CuentaException) e).getCampo()).isEqualTo("confirmar");
-    }
-
-    @Test
-    void rechazaRepetirLaMisma() {
-        assertThatThrownBy(() -> servicio.cambiarPassword(CORREO, pass(PASS, PASS, PASS)))
-                .isInstanceOf(CuentaException.class)
-                .extracting(e -> ((CuentaException) e).getCampo()).isEqualTo("nueva");
     }
 
     // -------------------------------------------------------- desactivar
@@ -154,16 +117,8 @@ class CuentaServiceTest {
         when(publicaciones.cambiarEstadoDeUsuario(eq(1L), anyCollection(), eq(EstadoPublicacion.PAUSADA), any()))
                 .thenReturn(2);
 
-        assertThat(servicio.desactivar(CORREO, PASS)).isEqualTo(2);
+        assertThat(servicio.desactivar(CORREO)).isEqualTo(2);
         assertThat(yo.isActivo()).isFalse();
-    }
-
-    @Test
-    void noDesactivaConContrasenaIncorrecta() {
-        assertThatThrownBy(() -> servicio.desactivar(CORREO, "mal"))
-                .isInstanceOf(CuentaException.class);
-        assertThat(yo.isActivo()).isTrue();
-        verify(publicaciones, never()).cambiarEstadoDeUsuario(anyLong(), anyCollection(), any(), any());
     }
 
     // ------------------------------------------------------------ ayudas
@@ -176,20 +131,10 @@ class CuentaServiceTest {
         return c;
     }
 
-    private static PerfilForm perfil(String nombre, String apellidos, String tel, Long carrera) {
+    private static PerfilForm perfil(String tel, Long carrera) {
         PerfilForm f = new PerfilForm();
-        f.setNombre(nombre);
-        f.setApellidos(apellidos);
         f.setTelefono(tel);
         f.setIdCarrera(carrera);
-        return f;
-    }
-
-    private static PasswordForm pass(String actual, String nueva, String confirmar) {
-        PasswordForm f = new PasswordForm();
-        f.setActual(actual);
-        f.setNueva(nueva);
-        f.setConfirmar(confirmar);
         return f;
     }
 }

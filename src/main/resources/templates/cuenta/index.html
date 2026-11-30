@@ -41,14 +41,9 @@
     <form th:action="@{/cuenta/perfil}" th:object="${perfil}" method="post" novalidate>
       <div class="row g-3">
         <div class="col-md-6">
-          <label for="nombre" class="form-label fw-semibold">Nombre</label>
-          <input id="nombre" class="form-control" th:field="*{nombre}" th:errorclass="is-invalid" maxlength="100" required autocomplete="given-name">
-          <div class="invalid-feedback" th:errors="*{nombre}"></div>
-        </div>
-        <div class="col-md-6">
-          <label for="apellidos" class="form-label fw-semibold">Apellidos</label>
-          <input id="apellidos" class="form-control" th:field="*{apellidos}" th:errorclass="is-invalid" maxlength="150" required autocomplete="family-name">
-          <div class="invalid-feedback" th:errors="*{apellidos}"></div>
+          <label for="nombreRO" class="form-label fw-semibold">Nombre y apellidos</label>
+          <input id="nombreRO" class="form-control" th:value="${c.nombreCompleto}" readonly>
+          <div class="form-text">Se obtiene de tu perfil institucional de Microsoft.</div>
         </div>
 
         <div class="col-md-6">
@@ -91,33 +86,6 @@
     </form>
   </section>
 
-  <!-- Seguridad -->
-  <section class="uv-panel" id="seguridad">
-    <h2 class="h5 fw-bold"><i class="bi bi-key"></i> Cambiar contraseña</h2>
-    <p class="small uv-muted">Si entras con Microsoft no necesitas contraseña, pero puedes cambiar la de UVenta aquí.</p>
-    <form th:action="@{/cuenta/password}" th:object="${pass}" method="post" novalidate>
-      <div class="row g-3">
-        <div class="col-md-4">
-          <label for="actual" class="form-label fw-semibold">Contraseña actual</label>
-          <input id="actual" type="password" class="form-control" th:field="*{actual}" th:errorclass="is-invalid" autocomplete="current-password" required>
-          <div class="invalid-feedback" th:errors="*{actual}"></div>
-        </div>
-        <div class="col-md-4">
-          <label for="nueva" class="form-label fw-semibold">Nueva contraseña</label>
-          <input id="nueva" type="password" class="form-control" th:field="*{nueva}" th:errorclass="is-invalid" autocomplete="new-password" minlength="8" maxlength="72" required>
-          <div class="invalid-feedback" th:errors="*{nueva}"></div>
-          <div class="form-text">Mínimo 8 caracteres.</div>
-        </div>
-        <div class="col-md-4">
-          <label for="confirmar" class="form-label fw-semibold">Repite la nueva</label>
-          <input id="confirmar" type="password" class="form-control" th:field="*{confirmar}" th:errorclass="is-invalid" autocomplete="new-password" required>
-          <div class="invalid-feedback" th:errors="*{confirmar}"></div>
-        </div>
-      </div>
-      <button type="submit" class="btn btn-primary mt-3"><i class="bi bi-shield-check"></i> Cambiar contraseña</button>
-    </form>
-  </section>
-
   <!-- Sesión -->
   <section class="uv-panel d-flex flex-wrap align-items-center gap-2">
     <div class="me-auto">
@@ -141,8 +109,7 @@
     <div class="alert alert-danger py-2" th:if="${errorDesactivar}" th:text="${errorDesactivar}">Error</div>
     <form th:action="@{/cuenta/desactivar}" method="post" class="row g-2 align-items-end">
       <div class="col-md-5">
-        <label for="passDesactivar" class="form-label fw-semibold small">Escribe tu contraseña para confirmar</label>
-        <input id="passDesactivar" type="password" name="password" class="form-control" autocomplete="current-password" required>
+        <p class="small uv-muted mb-0">Confirma la acción marcando la casilla.</p>
       </div>
       <div class="col-md-7">
         <div class="form-check mb-2">

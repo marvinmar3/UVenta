@@ -26,9 +26,6 @@ public class Usuario {
     @Column(name = "correo_verificado", nullable = false)
     private boolean correoVerificado;
 
-    @Column(name = "password_hash", nullable = false)
-    private String passwordHash;
-
     @Enumerated(EnumType.STRING)
     @Column(name = "tipo_usuario", nullable = false, length = 15)
     private TipoUsuario tipoUsuario;

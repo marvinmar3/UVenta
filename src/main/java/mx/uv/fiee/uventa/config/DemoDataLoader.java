@@ -7,7 +7,6 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import mx.uv.fiee.uventa.model.*;
@@ -16,7 +15,6 @@ import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Profile;
 import org.springframework.core.io.ClassPathResource;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -60,7 +58,6 @@ public class DemoDataLoader implements ApplicationRunner {
     private final CategoriaRepository categorias;
     private final PublicacionRepository publicaciones;
     private final ReporteRepository reportes;
-    private final PasswordEncoder encoder;
 
     @PersistenceContext
     private EntityManager em;
@@ -138,7 +135,6 @@ public class DemoDataLoader implements ApplicationRunner {
             u.setApellidos(apellidos);
             u.setCorreoInstitucional(correo);
             u.setCorreoVerificado(true);
-            u.setPasswordHash(encoder.encode(UUID.randomUUID().toString()));
             u.setTipoUsuario(TipoUsuario.ESTUDIANTE);
             u.setMatricula(matricula);
             u.setCarrera(carrera);

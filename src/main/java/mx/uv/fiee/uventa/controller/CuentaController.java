@@ -5,7 +5,6 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import java.security.Principal;
 import lombok.RequiredArgsConstructor;
-import mx.uv.fiee.uventa.dto.PasswordForm;
 import mx.uv.fiee.uventa.dto.PerfilForm;
 import mx.uv.fiee.uventa.repository.CarreraRepository;
 import mx.uv.fiee.uventa.service.CuentaException;
@@ -33,7 +32,6 @@ public class CuentaController {
     @GetMapping("/cuenta")
     public String ver(Principal principal, Model model) {
         model.addAttribute("perfil", cuenta.formulario(principal.getName()));
-        model.addAttribute("pass", new PasswordForm());
         return pagina(principal, model, null);
     }
 
@@ -49,33 +47,11 @@ public class CuentaController {
                 br.rejectValue(e.getCampo(), "cuenta", e.getMessage());
             }
         }
-        model.addAttribute("pass", new PasswordForm());
         return pagina(principal, model, "perfil");
     }
 
-    @PostMapping("/cuenta/password")
-    public String cambiarPassword(@Valid @ModelAttribute("pass") PasswordForm pass, BindingResult br,
-                                  Principal principal, Model model, RedirectAttributes ra) {
-        if (!br.hasErrors()) {
-            try {
-                cuenta.cambiarPassword(principal.getName(), pass);
-                ra.addFlashAttribute("exito", "Tu contraseña se cambió correctamente.");
-                return "redirect:/cuenta#seguridad";
-            } catch (CuentaException e) {
-                br.rejectValue(e.getCampo(), "cuenta", e.getMessage());
-            }
-        }
-        // Nunca se regresan las contraseñas escritas a la página.
-        pass.setActual(null);
-        pass.setNueva(null);
-        pass.setConfirmar(null);
-        model.addAttribute("perfil", cuenta.formulario(principal.getName()));
-        return pagina(principal, model, "seguridad");
-    }
-
     @PostMapping("/cuenta/desactivar")
-    public String desactivar(@RequestParam(name = "password", defaultValue = "") String password,
-                             @RequestParam(name = "confirmo", defaultValue = "false") boolean confirmo,
+    public String desactivar(@RequestParam(name = "confirmo", defaultValue = "false") boolean confirmo,
                              Principal principal, Authentication auth, Model model,
                              HttpServletRequest req, HttpServletResponse res) {
         String error = null;
@@ -83,7 +59,7 @@ public class CuentaController {
             error = "Marca la casilla para confirmar que quieres desactivar tu cuenta.";
         } else {
             try {
-                cuenta.desactivar(principal.getName(), password);
+                cuenta.desactivar(principal.getName());
                 new SecurityContextLogoutHandler().logout(req, res, auth);
                 return "redirect:/login?desactivada";
             } catch (CuentaException e) {
@@ -92,7 +68,6 @@ public class CuentaController {
         }
         model.addAttribute("errorDesactivar", error);
         model.addAttribute("perfil", cuenta.formulario(principal.getName()));
-        model.addAttribute("pass", new PasswordForm());
         return pagina(principal, model, "peligro");
     }
 

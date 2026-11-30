@@ -31,12 +31,27 @@ Descarga una foto JPEG para cada publicación y guárdala en `src/main/resources
 
 Usa archivos JPEG reales con extensión `.jpg` (no basta con renombrar un PNG); imágenes cuadradas de alrededor de 800 × 800 px funcionan bien. Al iniciar con el perfil `demo`, el cargador asocia las fotos disponibles y también completa las asociaciones de las publicaciones demo que ya estuvieran en la base. Si falta algún archivo, lo indica en el log y esa publicación conserva su imagen genérica hasta el siguiente inicio con el archivo presente.
 
-Para cargar los datos y abrir el panel de administración con una cuenta que ya esté registrada en UVenta:
+Para cargar los datos demo, la aplicación asigna `ADMIN` al correo institucional configurado en `application.properties`. También puedes reemplazarlo al arrancar con `UVENTA_ADMINS`:
 
 ```bash
 UVENTA_ADMINS=tu-correo-institucional@estudiantes.uv.mx ./mvnw spring-boot:run -Dspring-boot.run.profiles=demo
 ```
 
-La variable `UVENTA_ADMINS` asigna el rol de administrador al correo indicado al arrancar. Si la cuenta todavía no existe, regístrala y verifica el correo antes de iniciar la app con esa variable. Configura también la conexión a PostgreSQL y las variables de correo/OAuth requeridas por el entorno.
+Si la cuenta aún no existe, el primer inicio de sesión Microsoft crea el perfil y le asigna `ADMIN`. Configura la conexión a PostgreSQL y las credenciales de la aplicación Microsoft Entra ID (`AZURE_CLIENT_ID` y `AZURE_CLIENT_SECRET`) en el entorno.
+
+### Inicio de sesión Microsoft
+
+UVenta solo permite autenticarse con Microsoft. Se aceptan cuentas con dominio `@estudiantes.uv.mx`, `@egresados.uv.mx` y `@uv.mx`; el perfil se crea automáticamente con los datos proporcionados por Microsoft y se completa la información académica requerida en el primer acceso.
+
+En macOS con zsh, define las credenciales de Entra ID en la terminal que iniciará la aplicación:
+
+```zsh
+export AZURE_CLIENT_ID="id-de-cliente"
+read -s "AZURE_CLIENT_SECRET?Secreto de cliente de Entra ID: "; echo
+export AZURE_CLIENT_SECRET
+./mvnw spring-boot:run
+```
+
+No guardes el secreto en el repositorio. El flujo ya no usa Gmail/SMTP ni contraseñas locales o códigos de verificación.
 
 Los datos demo se insertan en la base configurada; no uses ese perfil contra una base de producción. Si las cuentas demo ya existen, el cargador no duplica publicaciones y solo completa las imágenes faltantes.

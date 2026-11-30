@@ -150,7 +150,7 @@ class ModeracionIntegracionTest extends IntegracionBase {
 
     @Test
     void reactivaUnaCuentaQueSuDuenoDesactivo() {
-        cuentas.desactivar(vendedor.getCorreoInstitucional(), PASSWORD);
+        cuentas.desactivar(vendedor.getCorreoInstitucional());
         assertThat(recargar(vendedor).isActivo()).isFalse();
         assertThat(recargar(pub).getEstado()).isEqualTo(EstadoPublicacion.PAUSADA);
 

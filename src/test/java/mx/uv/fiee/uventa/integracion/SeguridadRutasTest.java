@@ -2,7 +2,6 @@ package mx.uv.fiee.uventa.integracion;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestBuilders.formLogin;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.authenticated;
@@ -18,18 +17,21 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
 import java.math.BigDecimal;
+import java.util.UUID;
+import mx.uv.fiee.uventa.model.Carrera;
 import mx.uv.fiee.uventa.model.Condicion;
 import mx.uv.fiee.uventa.model.EstadoPublicacion;
 import mx.uv.fiee.uventa.model.Publicacion;
 import mx.uv.fiee.uventa.model.Rol;
 import mx.uv.fiee.uventa.model.TipoOferta;
+import mx.uv.fiee.uventa.model.TipoUsuario;
 import mx.uv.fiee.uventa.model.Usuario;
+import mx.uv.fiee.uventa.repository.CarreraRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
@@ -43,6 +45,7 @@ import org.springframework.web.context.WebApplicationContext;
 class SeguridadRutasTest extends IntegracionBase {
 
     @Autowired WebApplicationContext contexto;
+    @Autowired CarreraRepository carreras;
 
     MockMvc mvc;
     Usuario adm;
@@ -68,9 +71,21 @@ class SeguridadRutasTest extends IntegracionBase {
     // ------------------------------------------------------------- anónimos
 
     @ParameterizedTest
-    @ValueSource(strings = {"/login", "/registro", "/css/uventa.css", "/img/logo.svg"})
+    @ValueSource(strings = {"/login", "/css/uventa.css", "/img/logo.svg"})
     void paginasPublicasNoPidenSesion(String ruta) throws Exception {
         mvc.perform(get(ruta)).andExpect(status().isOk());
+    }
+
+    @Test
+    void loginSoloOfreceMicrosoftYNoExisteRegistroLocal() throws Exception {
+        mvc.perform(get("/login"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Iniciar sesión con Microsoft")))
+                .andExpect(content().string(org.hamcrest.Matchers.not(containsString("name=\"password\""))));
+
+        mvc.perform(get("/registro"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/login"));
     }
 
     @ParameterizedTest
@@ -79,7 +94,7 @@ class SeguridadRutasTest extends IntegracionBase {
     void rutasPrivadasMandanAlLogin(String ruta) throws Exception {
         mvc.perform(get(ruta))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrlPattern("**/login"));
+                .andExpect(redirectedUrl("/login"));
     }
 
     // -------------------------------------------------------- usuario normal
@@ -99,6 +114,46 @@ class SeguridadRutasTest extends IntegracionBase {
                 .andExpect(status().isForbidden());
         assertThat(recargar(p).isOcultaPorModeracion()).isFalse();
         assertThat(recargar(normal).getRol()).isEqualTo(Rol.USUARIO);
+    }
+
+    @Test
+    void perfilIncompletoDebeCompletarseAntesDePublicar() throws Exception {
+        Usuario estudiante = new Usuario();
+        estudiante.setNombre("Estudiante");
+        estudiante.setApellidos("Prueba");
+        estudiante.setCorreoInstitucional("alumno-" + UUID.randomUUID().toString().substring(0, 8)
+                + "@estudiantes.uv.mx");
+        estudiante.setTipoUsuario(TipoUsuario.ESTUDIANTE);
+        estudiante.setCorreoVerificado(true);
+        estudiante = usuarios.saveAndFlush(estudiante);
+
+        mvc.perform(get("/publicar").with(user(estudiante.getCorreoInstitucional()).roles("USUARIO")))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/completar-registro?requerido=true"));
+        mvc.perform(post("/publicacion/1/contactar").with(user(estudiante.getCorreoInstitucional()).roles("USUARIO"))
+                        .with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/completar-registro?requerido=true"));
+
+        mvc.perform(get("/completar-registro").with(user(estudiante.getCorreoInstitucional()).roles("USUARIO")))
+                .andExpect(status().isOk())
+                .andExpect(view().name("auth/completar-registro"))
+                .andExpect(content().string(containsString("readonly")));
+
+        Carrera carrera = carreras.findByActivaTrueOrderByNombreAsc().get(0);
+        mvc.perform(post("/completar-registro")
+                        .param("idCarrera", carrera.getId().toString())
+                        .param("telefono", "")
+                        .with(user(estudiante.getCorreoInstitucional()).roles("USUARIO"))
+                        .with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/catalogo?perfil-completado"));
+
+        Usuario actualizado = usuarios.findById(estudiante.getId()).orElseThrow();
+        assertThat(actualizado.getCarrera().getId()).isEqualTo(carrera.getId());
+        assertThat(actualizado.getTelefono()).isNull();
+        mvc.perform(get("/publicar").with(user(estudiante.getCorreoInstitucional()).roles("USUARIO")))
+                .andExpect(status().isOk());
     }
 
     @Test
@@ -218,40 +273,4 @@ class SeguridadRutasTest extends IntegracionBase {
                 .andExpect(model().attributeHasFieldErrors("form", "nombre"));
     }
 
-    // ------------------------------------------------------------------ login
-
-    @Test
-    void loginCorrectoConCorreoYContrasena() throws Exception {
-        mvc.perform(formLogin("/login").userParameter("correo").user(normal.getCorreoInstitucional()).password(PASSWORD))
-                .andExpect(authenticated().withUsername(normal.getCorreoInstitucional()))
-                .andExpect(redirectedUrl("/catalogo"));
-    }
-
-    @Test
-    void loginConContrasenaIncorrecta() throws Exception {
-        mvc.perform(formLogin("/login").userParameter("correo").user(normal.getCorreoInstitucional()).password("otra"))
-                .andExpect(unauthenticated())
-                .andExpect(redirectedUrl("/login?error"));
-    }
-
-    @Test
-    void unaCuentaDesactivadaNoPuedeEntrarHastaQueLaReactiven() throws Exception {
-        normal.setActivo(false);
-        usuarios.saveAndFlush(normal);
-        mvc.perform(formLogin("/login").userParameter("correo").user(normal.getCorreoInstitucional()).password(PASSWORD))
-                .andExpect(unauthenticated())
-                .andExpect(redirectedUrl("/login?inactiva"));
-
-        mvc.perform(post("/admin/usuarios/{id}/activar", normal.getId()).with(comoAdmin()).with(csrf()))
-                .andExpect(status().is3xxRedirection());
-        mvc.perform(formLogin("/login").userParameter("correo").user(normal.getCorreoInstitucional()).password(PASSWORD))
-                .andExpect(authenticated());
-    }
-
-    @Test
-    void elRolDeLaBaseSeRespetaAlIniciarSesion() throws Exception {
-        mvc.perform(formLogin("/login").userParameter("correo").user(adm.getCorreoInstitucional()).password(PASSWORD))
-                .andExpect(authenticated().withAuthentication(a -> assertThat(a.getAuthorities())
-                        .extracting(GrantedAuthority::getAuthority).contains("ROLE_ADMIN")));
-    }
 }

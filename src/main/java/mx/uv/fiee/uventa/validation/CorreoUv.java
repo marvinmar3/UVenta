@@ -8,7 +8,7 @@ import java.util.regex.Pattern;
 
 /**
  * Interpreta un correo institucional de la UV: valida el dominio y, si es de estudiante,
- * obtiene la matrícula (la cuenta estudiantil es "z" + matrícula, p. ej. zS21012345@estudiantes.uv.mx).
+ * obtiene la matrícula cuando el identificador local tiene el formato habitual.
  */
 public final class CorreoUv {
 
@@ -17,7 +17,6 @@ public final class CorreoUv {
     public record Info(Tipo tipo, String matricula) {}
 
     public static final String DOMINIO_ESTUDIANTE = "estudiantes.uv.mx";
-    /** OJO: sin confirmar que la UV use este dominio para egresados. Verifícalo antes de depender de él. */
     public static final String DOMINIO_EGRESADO = "egresados.uv.mx";
     public static final String DOMINIO_PERSONAL = "uv.mx";
 
@@ -39,9 +38,8 @@ public final class CorreoUv {
         return switch (dominio) {
             case DOMINIO_ESTUDIANTE -> {
                 Matcher m = CUENTA_ESTUDIANTE.matcher(local);
-                yield m.matches()
-                        ? Optional.of(new Info(Tipo.ESTUDIANTE, m.group(1).toUpperCase(Locale.ROOT)))
-                        : Optional.empty();
+                yield Optional.of(new Info(Tipo.ESTUDIANTE,
+                        m.matches() ? m.group(1).toUpperCase(Locale.ROOT) : null));
             }
             case DOMINIO_EGRESADO -> Optional.of(new Info(Tipo.EGRESADO, null));
             case DOMINIO_PERSONAL -> Optional.of(new Info(Tipo.PERSONAL, null));
