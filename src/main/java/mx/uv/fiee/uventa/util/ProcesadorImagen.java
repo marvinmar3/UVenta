@@ -15,7 +15,7 @@ import javax.imageio.ImageWriter;
 import javax.imageio.stream.ImageInputStream;
 import javax.imageio.stream.MemoryCacheImageInputStream;
 
-/*valida que un archivo sea realmente una imagen jpg/png y lo vuelve a guardar como jpeg
+/*valida que un archivo sea realmente una imagen compatible y lo vuelve a guardar como jpeg
     reduce el tamaño, corrige la rotacion de las fotos del celular y elimina los metadatos
     efix, que pueden incluir la ubicacion gps de quien tomó la foto */
 public final class ProcesadorImagen {
@@ -26,11 +26,19 @@ public final class ProcesadorImagen {
     private ProcesadorImagen() {}
 
     public static byte[] aJpeg(byte[] original) throws ImagenInvalidaException, IOException {
-        if (!esJpeg(original) && !esPng(original)) {
-            throw new ImagenInvalidaException("Solo se aceptan fotos JPG o PNG.");
+        if (esHeic(original)) {
+            throw new ImagenInvalidaException("No se pudo convertir la foto HEIC/HEIF. Activa JavaScript o guárdala como JPG.");
         }
-        validarDimensiones(original);
-        BufferedImage img = ImageIO.read(new ByteArrayInputStream(original));
+        if (!esJpeg(original) && !esPng(original) && !esWebp(original) && !esGif(original) && !esBmp(original)) {
+            throw new ImagenInvalidaException("Formato de imagen no compatible. Sube JPG, PNG, WEBP, GIF o BMP.");
+        }
+        BufferedImage img;
+        try {
+            validarDimensiones(original);
+            img = ImageIO.read(new ByteArrayInputStream(original));
+        } catch (IOException e) {
+            throw new ImagenInvalidaException("No pudimos leer esa foto. Prueba con otra.");
+        }
         if (img == null) throw new ImagenInvalidaException("No pudimos leer esa foto. Prueba con otra.");
 
         BufferedImage rgb = reducirSobreBlanco(img);
@@ -44,7 +52,29 @@ public final class ProcesadorImagen {
     }
 
     static boolean esPng(byte[] b) {
-        return b.length > 8 && (b[0] & 0xFF) == 0x89 && b[1] == 'P' && b[2] == 'N' && b[3] == 'G';
+        return b.length >= 8 && (b[0] & 0xFF) == 0x89 && b[1] == 'P' && b[2] == 'N' && b[3] == 'G'
+                && b[4] == 0x0D && b[5] == 0x0A && b[6] == 0x1A && b[7] == 0x0A;
+    }
+
+    static boolean esWebp(byte[] b) {
+        return b.length >= 12 && b[0] == 'R' && b[1] == 'I' && b[2] == 'F' && b[3] == 'F'
+                && b[8] == 'W' && b[9] == 'E' && b[10] == 'B' && b[11] == 'P';
+    }
+
+    static boolean esGif(byte[] b) {
+        return b.length >= 6 && b[0] == 'G' && b[1] == 'I' && b[2] == 'F'
+                && b[3] == '8' && (b[4] == '7' || b[4] == '9') && b[5] == 'a';
+    }
+
+    static boolean esBmp(byte[] b) {
+        return b.length >= 2 && b[0] == 'B' && b[1] == 'M';
+    }
+
+    private static boolean esHeic(byte[] b) {
+        if (b.length < 12 || b[4] != 'f' || b[5] != 't' || b[6] != 'y' || b[7] != 'p') return false;
+        String marca = new String(b, 8, Math.min(12, b.length - 8), java.nio.charset.StandardCharsets.US_ASCII);
+        return marca.startsWith("heic") || marca.startsWith("heif") || marca.startsWith("heix") || marca.startsWith("hevc")
+                || marca.startsWith("hevx") || marca.startsWith("mif1") || marca.startsWith("msf1");
     }
 
     /** Evita "bombas de descompresión": imágenes diminutas en bytes pero enormes en píxeles. */

@@ -71,7 +71,7 @@ class SeguridadRutasTest extends IntegracionBase {
     // ------------------------------------------------------------- anónimos
 
     @ParameterizedTest
-    @ValueSource(strings = {"/login", "/anunciate", "/css/uventa.css", "/img/logo.svg"})
+    @ValueSource(strings = {"/", "/login", "/anunciate", "/css/uventa.css", "/img/logo.svg"})
     void paginasPublicasNoPidenSesion(String ruta) throws Exception {
         mvc.perform(get(ruta)).andExpect(status().isOk());
     }
@@ -81,6 +81,8 @@ class SeguridadRutasTest extends IntegracionBase {
         mvc.perform(get("/login"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Iniciar sesión con Microsoft")))
+                .andExpect(content().string(containsString("¿Representas una empresa o negocio local? Anúnciate en UVenta")))
+                .andExpect(content().string(containsString("href=\"/anunciate\"")))
                 .andExpect(content().string(org.hamcrest.Matchers.not(containsString("name=\"password\""))));
 
         mvc.perform(get("/registro"))
@@ -88,9 +90,20 @@ class SeguridadRutasTest extends IntegracionBase {
                 .andExpect(redirectedUrl("/login"));
     }
 
+    @Test
+    void portadaExplicaElAccesoMicrosoftYOfrecePublicidadPublica() throws Exception {
+        mvc.perform(get("/"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Inicia sesión con Microsoft")))
+                .andExpect(content().string(containsString("Sin contraseñas extra ni códigos por correo")))
+                .andExpect(content().string(containsString("Para empresas / Anúnciate")))
+                .andExpect(content().string(containsString("No necesitas una cuenta UV")))
+                .andExpect(content().string(org.hamcrest.Matchers.not(containsString("Regístrate con tu correo"))));
+    }
+
     @ParameterizedTest
     @ValueSource(strings = {"/catalogo", "/publicar", "/mis-publicaciones", "/favoritos", "/chat", "/cuenta",
-                            "/admin", "/admin/reportes", "/admin/usuarios"})
+                            "/retribucion", "/admin", "/admin/reportes", "/admin/usuarios", "/admin/retribuciones"})
     void rutasPrivadasMandanAlLogin(String ruta) throws Exception {
         mvc.perform(get(ruta))
                 .andExpect(status().is3xxRedirection())
@@ -101,7 +114,7 @@ class SeguridadRutasTest extends IntegracionBase {
 
     @ParameterizedTest
     @ValueSource(strings = {"/admin", "/admin/reportes", "/admin/publicaciones", "/admin/usuarios", "/admin/categorias",
-                            "/admin/destacados", "/admin/banners"})
+                            "/admin/destacados", "/admin/banners", "/admin/retribuciones"})
     void unUsuarioNormalNoEntraAlPanel(String ruta) throws Exception {
         mvc.perform(get(ruta).with(comoUsuario())).andExpect(status().isForbidden());
     }
@@ -140,6 +153,11 @@ class SeguridadRutasTest extends IntegracionBase {
                 .andExpect(status().isOk())
                 .andExpect(view().name("auth/completar-registro"))
                 .andExpect(content().string(containsString("readonly")));
+        mvc.perform(get("/anunciate").with(user(estudiante.getCorreoInstitucional()).roles("USUARIO")))
+                .andExpect(status().isOk())
+                .andExpect(view().name("publicidad/anunciate"))
+                .andExpect(content().string(containsString("href=\"/\"")))
+                .andExpect(content().string(containsString("uventauv@gmail.com")));
 
         Carrera carrera = carreras.findByActivaTrueOrderByNombreAsc().get(0);
         mvc.perform(post("/completar-registro")
@@ -208,6 +226,8 @@ class SeguridadRutasTest extends IntegracionBase {
                 .andExpect(status().isOk()).andExpect(view().name("admin/destacados"));
         mvc.perform(get("/admin/banners").with(comoAdmin()))
                 .andExpect(status().isOk()).andExpect(view().name("admin/banners"));
+        mvc.perform(get("/admin/retribuciones").with(comoAdmin()))
+                .andExpect(status().isOk()).andExpect(view().name("admin/retribuciones"));
         mvc.perform(get("/admin/categorias").param("editar", categoria().getId().toString()).with(comoAdmin()))
                 .andExpect(status().isOk());
     }

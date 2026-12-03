@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Dar y Recibir')}"></head>
+<body class="has-tabbar">
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="container py-4" style="max-width: 900px;">
+  <a class="small fw-bold text-decoration-none" th:href="@{/mis-publicaciones}">
+    <i class="bi bi-arrow-left"></i> Mis publicaciones
+  </a>
+  <h1 class="h3 fw-bold mt-3">Dar y Recibir</h1>
+  <p class="uv-muted">Apoya a la comunidad FIEE y acredita tu actividad para desbloquear otro bloque de publicaciones.</p>
+  <div class="alert alert-success d-flex gap-2" role="status" th:if="${exito}">
+    <i class="bi bi-check-circle-fill"></i><span th:text="${exito}">Listo</span>
+  </div>
+  <div class="alert alert-warning d-flex gap-2" role="alert" th:if="${aviso}">
+    <i class="bi bi-exclamation-triangle-fill"></i><span th:text="${aviso}">Aviso</span>
+  </div>
+
+  <section class="uv-panel">
+    <div class="d-flex flex-wrap justify-content-between gap-2">
+      <div>
+        <h2 class="h5 fw-bold">Tu bloque de publicaciones</h2>
+        <p class="mb-2" th:if="${cupo.ilimitado}">Tu cuenta administradora no tiene límite de publicaciones.</p>
+        <p class="mb-2" th:unless="${cupo.ilimitado}">
+          <strong th:text="${cupo.consumidas}">0</strong> de
+          <strong th:text="${cupo.total}">5</strong> publicaciones consumidas en este bloque.
+          <span th:text="${cupo.disponibles} + ' disponibles'">5 disponibles</span>
+        </p>
+        <div class="progress" role="progressbar" aria-label="Progreso del cupo"
+             th:unless="${cupo.ilimitado}" th:attr="aria-valuenow=${cupo.consumidas},aria-valuemin=0,aria-valuemax=${cupo.total}">
+          <div class="progress-bar bg-success" th:style="'width:' + ${cupo.progresoPorcentaje} + '%'"></div>
+        </div>
+      </div>
+      <span class="uv-chip text-success" th:if="${cupo.colaboradorFiee}">
+        <i class="bi bi-award-fill"></i>
+        <span>Colaborador FIEE</span>
+      </span>
+    </div>
+  </section>
+
+  <section class="uv-panel" th:if="${solicitud != null}">
+    <div class="d-flex flex-wrap justify-content-between gap-2">
+      <div>
+        <span class="uv-chip uv-chip--sm" th:text="${solicitud.folio}">Folio</span>
+        <span class="uv-estado" th:text="${solicitud.estado}">PENDIENTE</span>
+        <h2 class="h5 fw-bold mt-2" th:text="${solicitud.actividad}">Actividad</h2>
+        <p class="mb-1" th:text="${solicitud.areaResponsable}">Área</p>
+        <p th:text="${solicitud.instrucciones}">Instrucciones</p>
+        <div class="alert alert-danger py-2" th:if="${solicitud.comentarioAdmin != null}">
+          <strong>Comentario de administración:</strong>
+          <span th:text="${solicitud.comentarioAdmin}">Motivo</span>
+        </div>
+      </div>
+      <a th:if="${solicitud.evidenciaUrl != null}" th:href="${solicitud.evidenciaUrl}" target="_blank" rel="noopener">
+        <img class="img-fluid rounded border" style="max-width: 240px; max-height: 200px; object-fit: contain"
+             th:src="${solicitud.evidenciaUrl}" alt="Evidencia enviada">
+      </a>
+    </div>
+    <form class="mt-3" method="post" enctype="multipart/form-data"
+          th:if="${solicitud.estado.name() == 'PENDIENTE' or solicitud.estado.name() == 'RECHAZADA'}"
+          th:action="@{/retribucion/{id}/evidencia(id=${solicitud.id})}">
+      <label class="form-label fw-bold" for="evidencia">Sube la evidencia de tu actividad</label>
+      <input class="form-control" id="evidencia" name="evidencia" type="file" required
+             accept="image/jpeg,image/png,image/webp,image/gif,image/bmp,image/avif,image/heic,image/heif,.jpg,.jpeg,.png,.webp,.gif,.bmp,.avif,.heic,.heif"
+             data-subir-imagenes data-max="1" data-previews="#preview-evidencia" data-message="#msg-evidencia">
+      <div id="preview-evidencia" class="uv-previews mt-2" aria-live="polite"></div>
+      <p class="small text-danger mt-2" id="msg-evidencia" role="alert" hidden></p>
+      <label class="form-label mt-2" for="nota">Nota (opcional)</label>
+      <textarea class="form-control" id="nota" name="nota" maxlength="400" rows="2"></textarea>
+      <button class="btn btn-primary mt-3" type="submit"><i class="bi bi-send"></i> Enviar evidencia</button>
+    </form>
+    <p class="small uv-muted mt-3 mb-0" th:if="${solicitud.estado.name() == 'EN_REVISION'}">
+      La evidencia está en revisión. Te avisaremos cuando administración resuelva la solicitud.
+    </p>
+  </section>
+
+  <section th:if="${solicitud == null and !cupo.ilimitado and cupo.agotado}">
+    <h2 class="h5 fw-bold mt-4">Elige una actividad</h2>
+    <p class="small uv-muted">Antes de comenzar, contacta al área responsable para acordar los detalles.</p>
+    <article class="uv-panel" th:each="eje : ${actividadesPorEje}">
+      <h3 class="h6 fw-bold" th:text="${eje.key}">Eje</h3>
+      <div class="d-grid gap-2">
+        <form class="border rounded p-3" method="post" th:each="actividad : ${eje.value}"
+              th:action="@{/retribucion/solicitar}">
+          <input type="hidden" name="actividadId" th:value="${actividad.id}">
+          <h4 class="h6 fw-bold" th:text="${actividad.titulo}">Actividad</h4>
+          <p class="small mb-1" th:text="${actividad.descripcion}">Descripción</p>
+          <p class="small mb-2"><strong>Responsable:</strong> <span th:text="${actividad.areaResponsable}">Área</span></p>
+          <p class="small uv-muted mb-2" th:text="${actividad.instrucciones}">Instrucciones</p>
+          <button type="submit" class="btn btn-outline-primary btn-sm">Elegir actividad</button>
+        </form>
+      </div>
+    </article>
+  </section>
+  <p class="uv-muted mt-3" th:if="${solicitud == null and !cupo.ilimitado and !cupo.agotado}">
+    Puedes elegir una actividad cuando completes tu bloque actual.
+  </p>
+</main>
+<nav th:replace="~{fragments/layout :: tabbar('cuenta')}"></nav>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
+<script th:src="@{/js/subir-imagenes.js}"></script>
+</body>
+</html>

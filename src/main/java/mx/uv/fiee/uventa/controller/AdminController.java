@@ -7,6 +7,7 @@ import lombok.RequiredArgsConstructor;
 import mx.uv.fiee.uventa.dto.CategoriaForm;
 import mx.uv.fiee.uventa.service.AdminException;
 import mx.uv.fiee.uventa.service.AdminService;
+import mx.uv.fiee.uventa.service.RetribucionService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -27,11 +28,17 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class AdminController {
 
     private final AdminService admin;
+    private final RetribucionService retribucion;
 
     /** Contador del menú lateral: se calcula en cada pantalla del panel. */
     @ModelAttribute("reportesAbiertos")
     public long reportesAbiertos() {
         return admin.reportesAbiertos();
+    }
+
+    @ModelAttribute("retribucionesPendientes")
+    public long retribucionesPendientes() {
+        return retribucion.pendientesRevisionCount();
     }
 
     // ------------------------------------------------------------------ inicio

@@ -20,6 +20,9 @@
         <span class="uv-chip uv-chip--sm text-success" th:if="${c.verificado}"><i class="bi bi-patch-check-fill"></i> Verificado UV</span>
         <span class="uv-chip uv-chip--sm text-warning" th:unless="${c.verificado}"><i class="bi bi-exclamation-circle"></i> Sin verificar</span>
         <span class="uv-chip uv-chip--sm" th:if="${c.admin}"><i class="bi bi-shield-lock"></i> Administrador</span>
+        <span class="uv-chip uv-chip--sm text-success" th:if="${c.colaboradorFiee}">
+          <i class="bi bi-award-fill"></i> Colaborador FIEE
+        </span>
       </div>
       <div class="small uv-muted mt-2" th:if="${c.miembroDesde != null}">
         <i class="bi bi-calendar3"></i> Miembro desde <span th:text="${c.miembroDesde}">enero de 2026</span>

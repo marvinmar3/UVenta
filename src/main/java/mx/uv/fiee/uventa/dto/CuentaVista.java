@@ -28,6 +28,7 @@ public class CuentaVista {
     private final Integer anioEgreso;
     private final String telefono;
     private final boolean admin;
+    private final boolean colaboradorFiee;
     private final Instant fechaRegistro;
     private final long publicacionesActivas;
     private final long favoritos;
@@ -62,6 +63,7 @@ public class CuentaVista {
                 .anioEgreso(u.getAnioEgreso())
                 .telefono(u.getTelefono())
                 .admin(u.getRol() == Rol.ADMIN)
+                .colaboradorFiee(u.isColaboradorFiee())
                 .fechaRegistro(u.getFechaRegistro())
                 .publicacionesActivas(publicacionesActivas)
                 .favoritos(favoritos)

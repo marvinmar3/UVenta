@@ -54,4 +54,12 @@ export AZURE_CLIENT_SECRET
 
 No guardes el secreto en el repositorio. El flujo ya no usa Gmail/SMTP ni contraseñas locales o códigos de verificación.
 
+### Publicaciones y apoyo a la FIEE
+
+Cada cuenta `USUARIO` comienza con cinco publicaciones gratuitas. Al agotarlas, puede seguir usando la plataforma y editar sus publicaciones, pero para publicar de nuevo debe elegir una actividad en **Dar y Recibir**, realizarla y enviar evidencia para revisión. La aprobación renueva el cupo y agrega la insignia **Colaborador FIEE**. Las cuentas administradoras no tienen límite.
+
+El cupo inicial se configura con `UVENTA_CUPO_BLOQUE_INICIAL` y los bloques otorgados por las actividades iniciales con `UVENTA_CUPO_BLOQUE_RENOVACION` (ambos son `5` por defecto). Para personalizar la renovación de un despliegue existente, configura el valor antes de ejecutar la migración V10.
+
+Las imágenes de publicaciones, banners y evidencias aceptan JPG, PNG, WEBP, GIF, BMP y HEIC/HEIF. Las fotos HEIC/HEIF se convierten en el navegador; todas las imágenes se normalizan en el servidor a JPEG, con un límite de 5 MB y protección contra resoluciones excesivas.
+
 Los datos demo se insertan en la base configurada; no uses ese perfil contra una base de producción. Si las cuentas demo ya existen, el cargador no duplica publicaciones y solo completa las imágenes faltantes.

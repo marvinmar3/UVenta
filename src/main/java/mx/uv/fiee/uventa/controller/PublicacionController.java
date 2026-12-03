@@ -13,6 +13,7 @@ import mx.uv.fiee.uventa.model.Condicion;
 import mx.uv.fiee.uventa.model.EstadoPublicacion;
 import mx.uv.fiee.uventa.model.TipoOferta;
 import mx.uv.fiee.uventa.service.CatalogoService;
+import mx.uv.fiee.uventa.service.CupoAgotadoException;
 import mx.uv.fiee.uventa.service.DestacadoService;
 import mx.uv.fiee.uventa.service.PublicacionException;
 import mx.uv.fiee.uventa.service.PublicacionService;
@@ -38,27 +39,40 @@ public class PublicacionController {
 
     // ---------------------------------------------------------------- publicar
 
-    @GetMapping("/publicar")
-    public String nueva(Model model) {
+    @GetMapping({"/publicar", "/publicaciones/nueva"})
+    public String nueva(Principal principal, Model model, RedirectAttributes ra) {
+        if (servicio.cupo(principal.getName()).isAgotado()) {
+            ra.addFlashAttribute("aviso",
+                    "Completaste tu bloque gratuito. Elige una actividad en Dar y Recibir para desbloquear más publicaciones.");
+            return "redirect:/retribucion";
+        }
         model.addAttribute("form", new PublicacionForm());
-        preparar(model, "crear", "/publicar", "/");
+        preparar(model, "crear", "/publicar", "/", principal.getName());
         return "publicacion/formulario";
     }
 
-    @PostMapping("/publicar")
+    @PostMapping({"/publicar", "/publicaciones/nueva"})
     public String crear(@Valid @ModelAttribute("form") PublicacionForm form, BindingResult br,
                         @RequestParam(name = "fotos", required = false) List<MultipartFile> fotos,
                         Principal principal, Model model, RedirectAttributes ra) {
+        if (servicio.cupo(principal.getName()).isAgotado()) {
+            ra.addFlashAttribute("aviso",
+                    "Completaste tu bloque gratuito. Elige una actividad en Dar y Recibir para desbloquear más publicaciones.");
+            return "redirect:/retribucion";
+        }
         if (!br.hasErrors()) {
             try {
                 Long id = servicio.crear(principal.getName(), form, fotos);
                 ra.addFlashAttribute("exito", "¡Listo! Tu publicación ya está en línea.");
                 return "redirect:/publicacion/" + id;
+            } catch (CupoAgotadoException e) {
+                ra.addFlashAttribute("aviso", e.getMessage());
+                return "redirect:/retribucion";
             } catch (PublicacionException e) {
                 rechazar(br, model, e);
             }
         }
-        preparar(model, "crear", "/publicar", "/");
+        preparar(model, "crear", "/publicar", "/", principal.getName());
         model.addAttribute("fotosPerdidas", hayArchivos(fotos));
         return "publicacion/formulario";
     }
@@ -69,7 +83,8 @@ public class PublicacionController {
     public String editar(@PathVariable Long id, Principal principal, Model model) {
         model.addAttribute("form", servicio.formularioDe(id, principal.getName()));
         model.addAttribute("imagenes", servicio.imagenesDe(id, principal.getName()));
-        preparar(model, "editar", "/publicacion/" + id + "/editar", "/publicacion/" + id);
+        preparar(model, "editar", "/publicacion/" + id + "/editar", "/publicacion/" + id, principal.getName());
+        model.addAttribute("edicionRestringida", servicio.edicionRestringida(id, principal.getName()));
         return "publicacion/formulario";
     }
 
@@ -79,7 +94,8 @@ public class PublicacionController {
                              @RequestParam(name = "fotos", required = false) List<MultipartFile> fotos,
                              @RequestParam(name = "quitar", required = false) List<Long> quitar,
                              Principal principal, Model model, RedirectAttributes ra) {
-        if (!br.hasErrors()) {
+        boolean edicionRestringida = servicio.edicionRestringida(id, principal.getName());
+        if (edicionRestringida || !br.hasErrors()) {
             try {
                 servicio.actualizar(id, principal.getName(), form, fotos, quitar);
                 ra.addFlashAttribute("exito", "Guardamos los cambios de tu publicación.");
@@ -89,7 +105,8 @@ public class PublicacionController {
             }
         }
         model.addAttribute("imagenes", servicio.imagenesDe(id, principal.getName()));
-        preparar(model, "editar", "/publicacion/" + id + "/editar", "/publicacion/" + id);
+        preparar(model, "editar", "/publicacion/" + id + "/editar", "/publicacion/" + id, principal.getName());
+        model.addAttribute("edicionRestringida", edicionRestringida);
         model.addAttribute("fotosPerdidas", hayArchivos(fotos));
         return "publicacion/formulario";
     }
@@ -115,6 +132,7 @@ public class PublicacionController {
         model.addAttribute("nPausadas", conteo.getOrDefault(EstadoPublicacion.PAUSADA, 0L));
         model.addAttribute("nFinalizadas", conteo.getOrDefault(EstadoPublicacion.FINALIZADA, 0L));
         model.addAttribute("solicitudesDestacadoPendientes", destacados.idsPendientes(principal.getName()));
+        model.addAttribute("cupo", servicio.cupo(principal.getName()));
         return "publicacion/mis-publicaciones";
     }
 
@@ -127,7 +145,7 @@ public class PublicacionController {
 
     // ------------------------------------------------------------------ ayudas
 
-    private void preparar(Model model, String modo, String accion, String urlVolver) {
+    private void preparar(Model model, String modo, String accion, String urlVolver, String correo) {
         model.addAttribute("modo", modo);
         model.addAttribute("accion", accion);
         model.addAttribute("urlVolver", urlVolver);
@@ -137,11 +155,15 @@ public class PublicacionController {
         model.addAttribute("condiciones", Condicion.values());
         model.addAttribute("puntos", PuntosEntrega.LISTA);
         model.addAttribute("maxFotos", PublicacionService.MAX_FOTOS);
+        model.addAttribute("cupo", servicio.cupo(correo));
+        if ("editar".equals(modo)) model.addAttribute("edicionRestringida", false);
     }
 
     private static void rechazar(BindingResult br, Model model, PublicacionException e) {
         if ("fotos".equals(e.getCampo())) {
             model.addAttribute("errorFotos", e.getMessage());
+        } else if ("global".equals(e.getCampo())) {
+            br.reject(e.getMessage());
         } else {
             br.rejectValue(e.getCampo(), "publicacion", e.getMessage());
         }

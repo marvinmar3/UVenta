@@ -10,6 +10,16 @@
   </a>
   <h1 class="h3 fw-bold mt-2 mb-1" th:text="${modo == 'crear' ? 'Publicar algo' : 'Editar publicación'}">Publicar algo</h1>
   <p class="uv-muted" th:text="${modo == 'crear' ? 'Toma menos de un minuto. Publicar es gratis.' : 'Cambia lo que necesites y guarda.'}">Texto</p>
+  <div class="alert alert-info d-flex gap-2" th:if="${edicionRestringida}">
+    <i class="bi bi-info-circle"></i>
+    <span>Esta publicación ya tiene una conversación o superó 24 horas. Solo puedes cambiar el precio y la descripción; no se permiten cambios de título, categoría ni fotos.</span>
+  </div>
+  <div class="alert alert-warning d-flex gap-2" th:if="${cupo.avisoPreventivo and modo == 'crear'}">
+    <i class="bi bi-hourglass-split"></i>
+    <span>Te quedan <strong th:text="${cupo.disponibles}">1</strong> publicaciones gratuitas de tu bloque actual.
+      <a th:href="@{/retribucion}">Conoce Dar y Recibir</a>.
+    </span>
+  </div>
 
   <form th:action="@{${accion}(_csrf=${_csrf.token})}" th:object="${form}" method="post"
         enctype="multipart/form-data" id="formPublicar" novalidate>
@@ -35,7 +45,7 @@
           <div class="uv-tipos" role="radiogroup" aria-label="Tipo de publicación">
             <th:block th:each="t : ${tipos}">
               <input type="radio" class="btn-check" name="tipo" th:id="'tp-' + ${t.clase}"
-                     th:value="${t.name()}" th:checked="${form.tipo == t}">
+                     th:value="${t.name()}" th:checked="${form.tipo == t}" th:disabled="${edicionRestringida}">
               <label class="uv-tipo" th:for="'tp-' + ${t.clase}">
                 <i class="bi" th:classappend="${t.icono}"></i>
                 <strong th:text="${t.verbo}">Vender</strong>
@@ -43,6 +53,7 @@
               </label>
             </th:block>
           </div>
+          <input type="hidden" name="tipo" th:if="${edicionRestringida}" th:value="${form.tipo}">
           <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('tipo')}" th:errors="*{tipo}"></div>
         </section>
 
@@ -53,18 +64,22 @@
           <div class="uv-previews mb-3" th:if="${imagenes != null and !#lists.isEmpty(imagenes)}">
             <label class="uv-thumb" th:each="im : ${imagenes}">
               <img th:src="${im.url}" alt="Foto actual de la publicación">
-              <input type="checkbox" class="uv-thumb__chk" name="quitar" th:value="${im.id}">
+              <input type="checkbox" class="uv-thumb__chk" name="quitar" th:value="${im.id}"
+                     th:disabled="${edicionRestringida}">
               <span class="uv-thumb__x"><i class="bi bi-trash"></i> <span class="t-quitar">Quitar</span><span class="t-quitada">Se quitará</span></span>
             </label>
           </div>
 
           <div class="uv-drop">
             <input type="file" id="fotos" name="fotos" class="visually-hidden" multiple
-                   accept="image/jpeg,image/png,image/heic,image/heif,.heic,.heif" th:attr="data-max=${maxFotos}">
+                   accept="image/jpeg,image/png,image/webp,image/gif,image/bmp,image/avif,image/heic,image/heif,.jpg,.jpeg,.png,.webp,.gif,.bmp,.avif,.heic,.heif"
+                   th:attr="data-max=${maxFotos}" data-subir-imagenes data-previews="#previews"
+                   data-message="#msgFotos" data-existing-selector=".uv-thumb__chk"
+                   th:disabled="${edicionRestringida}">
             <label for="fotos" class="uv-drop__label">
               <i class="bi bi-cloud-arrow-up"></i>
               <strong>Agrega hasta <span th:text="${maxFotos}">4</span> fotos</strong>
-              <span>JPG, PNG o HEIC · máximo 5 MB cada una</span>
+              <span>JPG, PNG, WEBP, GIF o HEIC (iPhone) · máximo 5 MB cada una</span>
             </label>
           </div>
           <div class="uv-previews mt-3" id="previews" aria-live="polite"></div>
@@ -77,16 +92,19 @@
 
           <label class="form-label fw-bold" for="titulo">Título</label>
           <input id="titulo" class="form-control" th:field="*{titulo}" th:errorclass="is-invalid" maxlength="180"
+                 th:readonly="${edicionRestringida}"
                  placeholder="Ej. Calculadora científica Casio fx-991">
           <div class="invalid-feedback" th:errors="*{titulo}"></div>
 
           <div class="row g-3 mt-0">
             <div class="col-md-6">
               <label class="form-label fw-bold" for="categoriaId">Categoría</label>
-              <select id="categoriaId" class="form-select" th:field="*{categoriaId}" th:errorclass="is-invalid">
+              <select id="categoriaId" class="form-select" th:field="*{categoriaId}" th:errorclass="is-invalid"
+                      th:disabled="${edicionRestringida}">
                 <option value="">Elige una categoría</option>
                 <option th:each="c : ${categorias}" th:value="${c.id}" th:text="${c.nombre}">Categoría</option>
               </select>
+              <input type="hidden" name="categoriaId" th:if="${edicionRestringida}" th:value="${form.categoriaId}">
               <div class="invalid-feedback" th:errors="*{categoriaId}"></div>
             </div>
             <div class="col-md-6" id="bloquePrecio">
@@ -104,10 +122,11 @@
           <div class="uv-seg uv-seg--4" role="radiogroup" aria-label="Condición">
             <th:block th:each="c : ${condiciones}">
               <input type="radio" class="btn-check" name="condicion" th:id="'cd-' + ${c.name()}"
-                     th:value="${c.name()}" th:checked="${form.condicion == c}">
+                     th:value="${c.name()}" th:checked="${form.condicion == c}" th:disabled="${edicionRestringida}">
               <label class="uv-seg__btn" th:for="'cd-' + ${c.name()}" th:text="${c.etiqueta}">Usado</label>
             </th:block>
           </div>
+          <input type="hidden" name="condicion" th:if="${edicionRestringida}" th:value="${form.condicion}">
           <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('condicion')}" th:errors="*{condicion}"></div>
 
           <label class="form-label fw-bold mt-3" for="descripcion">Descripción</label>
@@ -122,15 +141,19 @@
             <div class="col-md-8">
               <label class="form-label fw-bold" for="materia">Materia <small class="uv-muted fw-normal">(opcional)</small></label>
               <input id="materia" class="form-control" th:field="*{materia}" th:errorclass="is-invalid" maxlength="120"
+                     th:disabled="${edicionRestringida}"
                      placeholder="Ej. Circuitos eléctricos">
               <div class="invalid-feedback" th:errors="*{materia}"></div>
             </div>
             <div class="col-md-4">
               <label class="form-label fw-bold" for="semestre">Semestre <small class="uv-muted fw-normal">(opcional)</small></label>
-              <select id="semestre" class="form-select" th:field="*{semestre}" th:errorclass="is-invalid">
+              <select id="semestre" class="form-select" th:field="*{semestre}" th:errorclass="is-invalid"
+                      th:disabled="${edicionRestringida}">
                 <option value="">—</option>
                 <option th:each="s : ${#numbers.sequence(1, 10)}" th:value="${s}" th:text="${s}">1</option>
               </select>
+              <input type="hidden" name="materia" th:if="${edicionRestringida}" th:value="${form.materia}">
+              <input type="hidden" name="semestre" th:if="${edicionRestringida}" th:value="${form.semestre}">
               <div class="invalid-feedback" th:errors="*{semestre}"></div>
             </div>
           </div>
@@ -140,9 +163,11 @@
         <section class="uv-panel">
           <h2 class="uv-panel__title"><span class="uv-step">4</span> Entrega</h2>
           <label class="form-label fw-bold" for="puntoEntrega"><i class="bi bi-geo-alt"></i> Punto de entrega sugerido</label>
-          <select id="puntoEntrega" class="form-select" th:field="*{puntoEntrega}" th:errorclass="is-invalid">
+          <select id="puntoEntrega" class="form-select" th:field="*{puntoEntrega}" th:errorclass="is-invalid"
+                  th:disabled="${edicionRestringida}">
             <option th:each="p : ${puntos}" th:value="${p}" th:text="${p}">Biblioteca</option>
           </select>
+          <input type="hidden" name="puntoEntrega" th:if="${edicionRestringida}" th:value="${form.puntoEntrega}">
           <div class="invalid-feedback" th:errors="*{puntoEntrega}"></div>
           <div class="form-text">Las entregas se hacen dentro de la facultad, en lugares con gente y en horario de clases.</div>
         </section>
@@ -189,6 +214,7 @@
 <nav th:replace="~{fragments/layout :: tabbar('publicar')}"></nav>
 <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
 <script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
+<script th:src="@{/js/subir-imagenes.js}"></script>
 <script th:src="@{/js/publicar.js}"></script>
 </body>
 </html>

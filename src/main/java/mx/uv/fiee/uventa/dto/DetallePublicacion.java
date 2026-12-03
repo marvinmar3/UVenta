@@ -37,6 +37,7 @@ public class DetallePublicacion {
     private final List<String> imagenes;
     private final boolean destacada;
     private final boolean propia;
+    private final boolean colaboradorFiee;
     private final EstadoPublicacion estado;
     private final boolean oculta;
     private final String motivoModeracion;
@@ -72,6 +73,7 @@ public class DetallePublicacion {
                 .imagenes(p.getImagenes().stream().map(ImagenPublicacion::getUrl).toList())
                 .destacada(destacada)
                 .propia(propia)
+                .colaboradorFiee(u.isColaboradorFiee())
                 .estado(p.getEstado())
                 .oculta(p.isOcultaPorModeracion())
                 .motivoModeracion(p.getMotivoModeracion())

@@ -59,7 +59,7 @@ public class BannerService {
                 throw new MonetizacionException(ex.getMessage());
             }
         } else if (banner.getId() == null) {
-            throw new MonetizacionException("Selecciona una imagen JPG o PNG de máximo 5 MB.");
+            throw new MonetizacionException("Selecciona una imagen JPG, PNG, WEBP, GIF, BMP o HEIC de máximo 5 MB.");
         }
 
         banner.setTitulo(form.getTitulo().trim());

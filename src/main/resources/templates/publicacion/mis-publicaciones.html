@@ -7,11 +7,26 @@
 <main class="container py-4" style="max-width: 980px;">
   <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
     <h1 class="h3 fw-bold m-0">Mis publicaciones</h1>
-    <a class="btn btn-primary ms-auto" th:href="@{/publicar}"><i class="bi bi-plus-lg"></i> Nueva publicación</a>
+    <a class="btn btn-primary ms-auto" th:if="${!cupo.agotado}" th:href="@{/publicar}">
+      <i class="bi bi-plus-lg"></i> Nueva publicación
+    </a>
+    <a class="btn btn-outline-primary ms-auto" th:if="${cupo.agotado}" th:href="@{/retribucion}">
+      <i class="bi bi-heart"></i> Dar y Recibir
+    </a>
   </div>
 
   <div class="alert alert-success d-flex gap-2" role="status" th:if="${exito}">
     <i class="bi bi-check-circle-fill"></i><span th:text="${exito}">Listo</span>
+  </div>
+  <div class="alert alert-warning d-flex flex-wrap align-items-center gap-2" th:if="${cupo.avisoPreventivo}">
+    <i class="bi bi-hourglass-split"></i>
+    <span>Te quedan <strong th:text="${cupo.disponibles}">1</strong> publicaciones gratuitas de tu bloque actual.</span>
+    <a class="alert-link ms-auto" th:href="@{/retribucion}">Conoce Dar y Recibir</a>
+  </div>
+  <div class="alert alert-info d-flex flex-wrap align-items-center gap-2" th:if="${cupo.agotado}">
+    <i class="bi bi-info-circle"></i>
+    <span>Completaste tu bloque gratuito. Puedes seguir editando, chateando y finalizando ventas; realiza una actividad para publicar de nuevo.</span>
+    <a class="alert-link ms-auto" th:href="@{/retribucion}">Ir a Dar y Recibir</a>
   </div>
 
   <nav class="uv-tabs" aria-label="Filtrar por estado">
@@ -25,7 +40,8 @@
     <i class="bi bi-box-seam"></i>
     <h2 class="h5 mt-2" th:text="${total == 0} ? 'Aún no has publicado nada' : 'No hay publicaciones en esta pestaña'">Vacío</h2>
     <p class="uv-muted mb-3">Vende ese libro, regala lo que ya no usas o ofrece tu servicio a la comunidad.</p>
-    <a class="btn btn-primary" th:href="@{/publicar}"><i class="bi bi-plus-lg"></i> Publicar algo</a>
+    <a class="btn btn-primary" th:if="${!cupo.agotado}" th:href="@{/publicar}"><i class="bi bi-plus-lg"></i> Publicar algo</a>
+    <a class="btn btn-outline-primary" th:if="${cupo.agotado}" th:href="@{/retribucion}"><i class="bi bi-heart"></i> Dar y Recibir</a>
   </div>
 
   <div class="d-grid gap-3 mt-3">

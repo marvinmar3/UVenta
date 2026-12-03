@@ -55,9 +55,13 @@
             <div class="invalid-feedback" th:errors="*{titulo}"></div>
             <label class="form-label fw-bold" for="enlaceUrl">Enlace (opcional)</label>
             <input class="form-control mb-2" id="enlaceUrl" th:field="*{enlaceUrl}" maxlength="1000" placeholder="https://...">
-            <label class="form-label fw-bold" for="imagen">Imagen <span class="fw-normal uv-muted">(JPG/PNG, máximo 5 MB)</span></label>
-            <input class="form-control mb-2" id="imagen" type="file" name="imagen" accept="image/jpeg,image/png,.jpg,.jpeg,.png"
+            <label class="form-label fw-bold" for="imagen">Imagen <span class="fw-normal uv-muted">(JPG, PNG, WEBP, GIF o HEIC (iPhone) · máximo 5 MB)</span></label>
+            <input class="form-control mb-2" id="imagen" type="file" name="imagen"
+                   accept="image/jpeg,image/png,image/webp,image/gif,image/bmp,image/avif,image/heic,image/heif,.jpg,.jpeg,.png,.webp,.gif,.bmp,.avif,.heic,.heif"
+                   data-subir-imagenes data-max="1" data-previews="#preview-banner" data-message="#msg-banner"
                    th:required="*{id == null}">
+            <div id="preview-banner" class="uv-previews mb-2" aria-live="polite"></div>
+            <p class="small text-danger mt-2" id="msg-banner" role="alert" hidden></p>
             <div class="row g-2">
               <div class="col-6"><label class="form-label fw-bold" for="fechaInicio">Desde</label>
                 <input class="form-control" id="fechaInicio" type="date" th:field="*{fechaInicio}" th:errorclass="is-invalid"></div>
@@ -75,5 +79,7 @@
   </div>
 </main>
 <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
+<script th:src="@{/js/subir-imagenes.js}"></script>
 </body>
 </html>

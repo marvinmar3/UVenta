@@ -39,9 +39,12 @@
       <p class="small uv-muted">Usa la referencia exacta como concepto de pago. La solicitud se revisará manualmente.</p>
 
       <h3 class="h6 fw-bold mt-4">3. Sube el comprobante</h3>
-      <label class="form-label" for="comprobante">Imagen JPG o PNG (máximo 5 MB)</label>
+      <label class="form-label" for="comprobante">Imagen JPG, PNG, WEBP, GIF o HEIC (iPhone) · máximo 5 MB</label>
       <input class="form-control" id="comprobante" type="file" name="comprobante"
-             accept="image/jpeg,image/png,.jpg,.jpeg,.png" required>
+             accept="image/jpeg,image/png,image/webp,image/gif,image/bmp,image/avif,image/heic,image/heif,.jpg,.jpeg,.png,.webp,.gif,.bmp,.avif,.heic,.heif"
+             data-subir-imagenes data-max="1" data-previews="#preview-comprobante" data-message="#msg-comprobante" required>
+      <div id="preview-comprobante" class="uv-previews mt-2" aria-live="polite"></div>
+      <p class="small text-danger mt-2" id="msg-comprobante" role="alert" hidden></p>
       <div class="d-flex flex-wrap gap-2 mt-4">
         <button class="btn btn-primary" type="submit"><i class="bi bi-send"></i> Enviar solicitud</button>
         <a class="btn btn-light" th:href="@{/mis-publicaciones}">Cancelar</a>
@@ -52,5 +55,7 @@
 
 <nav th:replace="~{fragments/layout :: tabbar('publicar')}"></nav>
 <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
+<script th:src="@{/js/subir-imagenes.js}"></script>
 </body>
 </html>

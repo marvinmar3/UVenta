@@ -3,11 +3,14 @@ package mx.uv.fiee.uventa.controller;
 import jakarta.validation.Valid;
 import java.security.Principal;
 import lombok.RequiredArgsConstructor;
+import mx.uv.fiee.uventa.dto.ActividadRetribucionForm;
 import mx.uv.fiee.uventa.dto.BannerForm;
 import mx.uv.fiee.uventa.service.AdminService;
 import mx.uv.fiee.uventa.service.BannerService;
 import mx.uv.fiee.uventa.service.DestacadoService;
 import mx.uv.fiee.uventa.service.MonetizacionException;
+import mx.uv.fiee.uventa.service.RetribucionException;
+import mx.uv.fiee.uventa.service.RetribucionService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -28,10 +31,57 @@ public class AdminMonetizacionController {
     private final AdminService admin;
     private final DestacadoService destacados;
     private final BannerService banners;
+    private final RetribucionService retribucion;
 
     @ModelAttribute("reportesAbiertos")
     public long reportesAbiertos() {
         return admin.reportesAbiertos();
+    }
+
+    @ModelAttribute("retribucionesPendientes")
+    public long retribucionesPendientes() {
+        return retribucion.pendientesRevisionCount();
+    }
+
+    @GetMapping("/retribuciones")
+    public String retribuciones(@RequestParam(required = false) Long editarActividad, Model model) {
+        if (!model.containsAttribute("actividadForm")) {
+            model.addAttribute("actividadForm", editarActividad == null
+                    ? new ActividadRetribucionForm() : retribucion.formularioActividad(editarActividad));
+        }
+        return pintarRetribuciones(model);
+    }
+
+    @PostMapping("/retribuciones/actividades")
+    public String guardarActividad(@Valid @ModelAttribute("actividadForm") ActividadRetribucionForm form,
+                                   BindingResult br, Model model, RedirectAttributes ra) {
+        if (br.hasErrors()) return pintarRetribuciones(model);
+        retribucion.guardarActividad(form);
+        ra.addFlashAttribute("exito", form.getId() == null ? "Actividad agregada al catálogo." : "Actividad actualizada.");
+        return "redirect:/admin/retribuciones";
+    }
+
+    @PostMapping("/retribuciones/actividades/{id}/activa")
+    public String cambiarActividadActiva(@PathVariable Long id, @RequestParam boolean activa,
+                                         RedirectAttributes ra) {
+        retribucion.cambiarActividadActiva(id, activa);
+        ra.addFlashAttribute("exito", activa ? "Actividad activada." : "Actividad desactivada.");
+        return "redirect:/admin/retribuciones";
+    }
+
+    @PostMapping("/retribuciones/{id}/aprobar")
+    public String aprobarRetribucion(@PathVariable Long id, Principal principal, RedirectAttributes ra) {
+        retribucion.aprobar(id, principal.getName());
+        ra.addFlashAttribute("exito", "Solicitud aprobada; se desbloquearon publicaciones y se otorgó la insignia.");
+        return "redirect:/admin/retribuciones";
+    }
+
+    @PostMapping("/retribuciones/{id}/rechazar")
+    public String rechazarRetribucion(@PathVariable Long id, @RequestParam String comentario,
+                                      Principal principal, RedirectAttributes ra) {
+        retribucion.rechazar(id, principal.getName(), comentario);
+        ra.addFlashAttribute("exito", "Solicitud rechazada. La persona puede corregir y volver a enviar la evidencia.");
+        return "redirect:/admin/retribuciones";
     }
 
     @GetMapping("/destacados")
@@ -99,9 +149,26 @@ public class AdminMonetizacionController {
         return "redirect:/admin";
     }
 
+    @ExceptionHandler(RetribucionException.class)
+    public String errorRetribucion(RetribucionException ex, RedirectAttributes ra) {
+        ra.addFlashAttribute("aviso", ex.getMessage());
+        return "redirect:/admin/retribuciones";
+    }
+
     private String pintarBanners(Model model) {
         model.addAttribute("seccion", "banners");
         model.addAttribute("banners", banners.todos());
         return "admin/banners";
     }
+
+    private String pintarRetribuciones(Model model) {
+        model.addAttribute("seccion", "retribuciones");
+        model.addAttribute("solicitudesRetribucion", retribucion.pendientesRevision());
+        model.addAttribute("actividadesCatalogo", retribucion.todasLasActividades());
+        if (!model.containsAttribute("actividadForm")) {
+            model.addAttribute("actividadForm", new ActividadRetribucionForm());
+        }
+        return "admin/retribuciones";
+    }
+
 }

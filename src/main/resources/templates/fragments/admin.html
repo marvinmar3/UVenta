@@ -11,6 +11,9 @@
   <a th:href="@{/admin/publicaciones}" th:classappend="${seccion == 'publicaciones'} ? 'is-active'"><i class="bi bi-box-seam"></i>Publicaciones</a>
   <a th:href="@{/admin/destacados}" th:classappend="${seccion == 'destacados'} ? 'is-active'"><i class="bi bi-stars"></i>Destacados</a>
   <a th:href="@{/admin/banners}" th:classappend="${seccion == 'banners'} ? 'is-active'"><i class="bi bi-images"></i>Banners</a>
+  <a th:href="@{/admin/retribuciones}" th:classappend="${seccion == 'retribuciones'} ? 'is-active'"><i class="bi bi-heart"></i>Dar y Recibir
+    <span class="badge rounded-pill text-bg-danger" th:if="${retribucionesPendientes != null and retribucionesPendientes > 0}"
+          th:text="${retribucionesPendientes}">0</span></a>
   <a th:href="@{/admin/usuarios}" th:classappend="${seccion == 'usuarios'} ? 'is-active'"><i class="bi bi-people"></i>Usuarios</a>
   <a th:href="@{/admin/categorias}" th:classappend="${seccion == 'categorias'} ? 'is-active'"><i class="bi bi-tags"></i>Categorías</a>
 </aside>

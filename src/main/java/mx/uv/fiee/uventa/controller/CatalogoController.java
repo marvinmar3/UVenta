@@ -26,7 +26,7 @@ public class CatalogoController {
     private final BannerService banners;
 
     /**
-     * Página principal. Sin sesión muestra la intro de bienvenida (con acceso a iniciar sesión y registro);
+     * Página principal. Sin sesión muestra la intro de bienvenida y el acceso institucional con Microsoft;
      * con sesión, el catálogo: búsqueda, categorías, destacados y listado con filtros.
      */
     @GetMapping("/")

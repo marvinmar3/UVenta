@@ -64,6 +64,9 @@
         <span class="uv-avatar" th:text="${p.iniciales}">AB</span>
         <div>
           <strong th:text="${p.vendedor}">Vendedor</strong>
+          <div class="small text-success fw-bold" th:if="${p.colaboradorFiee}">
+            <i class="bi bi-award-fill"></i> Colaborador FIEE
+          </div>
           <div class="small uv-muted" th:if="${p.carreraVendedor != null}" th:text="${p.carreraVendedor}">Carrera</div>
           <div class="small text-success fw-bold"><i class="bi bi-patch-check-fill"></i> Verificado UV</div>
         </div>

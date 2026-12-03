@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Dar y Recibir · Administración')}"></head>
+<body class="has-tabbar">
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="container py-4">
+  <div class="uv-admin">
+    <aside th:replace="~{fragments/admin :: menu}"></aside>
+    <section>
+      <th:block th:replace="~{fragments/admin :: avisos}"></th:block>
+      <h1 class="h4 fw-bold mb-3">Dar y Recibir</h1>
+      <p class="uv-muted">Solicitudes con evidencia pendiente de revisión.</p>
+      <div class="uv-empty" th:if="${#lists.isEmpty(solicitudesRetribucion)}">
+        <i class="bi bi-check2-circle"></i>
+        <p class="fw-bold mt-2 mb-0">No hay solicitudes pendientes.</p>
+      </div>
+      <article class="uv-panel" th:each="s : ${solicitudesRetribucion}">
+        <div class="d-flex flex-wrap justify-content-between gap-2">
+          <div>
+            <span class="uv-chip uv-chip--sm" th:text="${s.folio}">FIEE-2026-0000</span>
+            <span class="uv-chip uv-chip--sm" th:text="${s.eje}">Eje</span>
+            <h2 class="h5 fw-bold mt-2" th:text="${s.actividad}">Actividad</h2>
+            <p class="mb-1" th:text="${s.descripcionActividad}">Descripción</p>
+            <dl class="small">
+              <dt>Usuario</dt><dd><span th:text="${s.usuario}">Usuario</span> · <span th:text="${s.correoUsuario}">correo</span></dd>
+              <dt>Área responsable</dt><dd th:text="${s.areaResponsable}">Área</dd>
+              <dt>Instrucciones</dt><dd th:text="${s.instrucciones}">Instrucciones</dd>
+              <dt>Bloque que otorga</dt><dd th:text="${s.publicacionesOtorgadas} + ' publicaciones'">5 publicaciones</dd>
+              <dt>Nota del usuario</dt><dd th:text="${s.notaUsuario != null ? s.notaUsuario : 'Sin nota'}">Nota</dd>
+            </dl>
+          </div>
+          <a th:if="${s.evidenciaUrl != null}" th:href="${s.evidenciaUrl}" target="_blank" rel="noopener">
+            <img class="img-fluid rounded border" style="max-width: 460px; max-height: 460px; object-fit: contain"
+                 th:src="${s.evidenciaUrl}" alt="Evidencia enviada; abrir imagen en tamaño completo">
+          </a>
+        </div>
+        <div class="d-flex flex-wrap gap-2 mt-3">
+          <form method="post" th:action="@{/admin/retribuciones/{id}/aprobar(id=${s.id})}">
+            <button type="submit" class="btn btn-success"><i class="bi bi-check-lg"></i> Aprobar</button>
+          </form>
+          <form method="post" class="d-flex flex-grow-1 gap-2"
+                th:action="@{/admin/retribuciones/{id}/rechazar(id=${s.id})}">
+            <input class="form-control" name="comentario" maxlength="300" required
+                   placeholder="Motivo obligatorio para que pueda corregir la evidencia">
+            <button type="submit" class="btn btn-outline-danger text-nowrap"><i class="bi bi-x-lg"></i> Rechazar</button>
+          </form>
+        </div>
+      </article>
+
+      <hr class="my-4">
+      <h2 class="h5 fw-bold">Catálogo de actividades</h2>
+      <div class="table-responsive uv-tabla mt-3">
+        <table class="table align-middle">
+          <thead><tr><th>Actividad</th><th>Eje</th><th>Responsable</th><th>Bloque</th><th>Estado</th><th></th></tr></thead>
+          <tbody>
+          <tr th:each="a : ${actividadesCatalogo}">
+            <td>
+              <strong th:text="${a.titulo}">Actividad</strong>
+              <div class="small uv-muted" th:text="${a.descripcion}">Descripción</div>
+            </td>
+            <td th:text="${a.eje}">Eje</td>
+            <td th:text="${a.areaResponsable}">Área</td>
+            <td th:text="${a.publicacionesOtorgadas}">5</td>
+            <td th:text="${a.activa} ? 'Activa' : 'Inactiva'">Activa</td>
+            <td class="text-nowrap">
+              <a class="btn btn-light btn-sm" th:href="@{/admin/retribuciones(editarActividad=${a.id})}"
+                 aria-label="Editar actividad"><i class="bi bi-pencil"></i></a>
+              <form class="d-inline" method="post"
+                    th:action="@{/admin/retribuciones/actividades/{id}/activa(id=${a.id})}">
+                <input type="hidden" name="activa" th:value="${!a.activa}">
+                <button class="btn btn-outline-secondary btn-sm" type="submit"
+                        th:text="${a.activa} ? 'Desactivar' : 'Activar'">Desactivar</button>
+              </form>
+            </td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <form class="uv-panel" method="post" th:action="@{/admin/retribuciones/actividades}"
+            th:object="${actividadForm}">
+        <h2 class="h6 fw-bold" th:text="*{id == null} ? 'Agregar actividad' : 'Editar actividad'">Agregar actividad</h2>
+        <input type="hidden" th:field="*{id}">
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label class="form-label fw-bold" for="eje">Eje</label>
+            <input id="eje" class="form-control" th:field="*{eje}" maxlength="40" th:errorclass="is-invalid">
+            <div class="invalid-feedback" th:errors="*{eje}"></div>
+          </div>
+          <div class="col-md-8">
+            <label class="form-label fw-bold" for="titulo">Actividad</label>
+            <input id="titulo" class="form-control" th:field="*{titulo}" maxlength="140" th:errorclass="is-invalid">
+            <div class="invalid-feedback" th:errors="*{titulo}"></div>
+          </div>
+          <div class="col-12">
+            <label class="form-label fw-bold" for="descripcion">Descripción</label>
+            <textarea id="descripcion" class="form-control" th:field="*{descripcion}" maxlength="600" rows="2"
+                      th:errorclass="is-invalid"></textarea>
+            <div class="invalid-feedback" th:errors="*{descripcion}"></div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-bold" for="areaResponsable">Área responsable</label>
+            <input id="areaResponsable" class="form-control" th:field="*{areaResponsable}" maxlength="140"
+                   th:errorclass="is-invalid">
+            <div class="invalid-feedback" th:errors="*{areaResponsable}"></div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-bold" for="publicacionesOtorgadas">Publicaciones que otorga</label>
+            <input id="publicacionesOtorgadas" class="form-control" type="number" min="1"
+                   th:field="*{publicacionesOtorgadas}" th:errorclass="is-invalid">
+            <div class="invalid-feedback" th:errors="*{publicacionesOtorgadas}"></div>
+          </div>
+          <div class="col-12">
+            <label class="form-label fw-bold" for="instrucciones">Instrucciones</label>
+            <textarea id="instrucciones" class="form-control" th:field="*{instrucciones}" maxlength="600" rows="2"
+                      th:errorclass="is-invalid"></textarea>
+            <div class="invalid-feedback" th:errors="*{instrucciones}"></div>
+          </div>
+        </div>
+        <div class="d-flex gap-2 mt-3">
+          <button type="submit" class="btn btn-primary" th:text="*{id == null} ? 'Agregar actividad' : 'Guardar actividad'">Guardar</button>
+          <a class="btn btn-light" th:if="*{id != null}" th:href="@{/admin/retribuciones}">Cancelar</a>
+        </div>
+      </form>
+    </section>
+  </div>
+</main>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

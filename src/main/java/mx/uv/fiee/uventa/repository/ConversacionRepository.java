@@ -9,6 +9,7 @@ import org.springframework.data.repository.query.Param;
 
 public interface ConversacionRepository extends JpaRepository<Conversacion, Long> {
     Optional<Conversacion> findByPublicacionIdAndInteresadoId(Long publicacionId, Long interesadoId);
+    boolean existsByPublicacionId(Long publicacionId);
     /*Conversaciones donde el usuario es el interesado o el dueño de la publicacion */
     @Query("SELECT c FROM Conversacion c "
             + "WHERE c.interesado.id = :usuarioId OR c.publicacion.usuario.id = :usuarioId")

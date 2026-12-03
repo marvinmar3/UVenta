@@ -30,6 +30,9 @@ public class UsuarioService {
     @Value("${uventa.admin.correos:}")
     private String correosAdministrador = "";
 
+    @Value("${uventa.cupo.bloque-inicial:5}")
+    private int cupoInicial = 5;
+
     public List<Integer> aniosEgreso() {
         return IntStream.rangeClosed(ANIO_MIN_EGRESO, Year.now().getValue())
                 .boxed().sorted(Comparator.reverseOrder()).toList();
@@ -42,6 +45,11 @@ public class UsuarioService {
         Usuario usuario = usuarios.findByCorreoInstitucionalIgnoreCase(correoNormalizado)
                 .orElseGet(Usuario::new);
         boolean esNuevo = usuario.getId() == null;
+
+        if (esNuevo) {
+            if (cupoInicial < 0) throw new IllegalStateException("uventa.cupo.bloque-inicial no puede ser negativo.");
+            usuario.setCupoPublicaciones(cupoInicial);
+        }
 
         if (esNuevo && informacion.matricula() != null
                 && usuarios.existsByMatricula(informacion.matricula())) {

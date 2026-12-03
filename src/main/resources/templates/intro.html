@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>UVenta · Tu facultad, tu mercado</title>
-  <meta name="description" content="Compra, vende, intercambia y dona entre compañeros de la Universidad Veracruzana. Comunidad verificada con correo institucional y entregas dentro del campus.">
+  <meta name="description" content="Compra, vende, intercambia y dona entre compañeros de la Universidad Veracruzana. Acceso con Microsoft institucional y entregas dentro del campus.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -33,7 +33,7 @@
 
 <a class="visually-hidden-focusable il-skip" href="#como">Saltar la presentación</a>
 
-<!-- Encabezado: siempre visible, con acceso a iniciar sesión y registro -->
+<!-- Encabezado: acceso institucional y navegación para la comunidad y anunciantes -->
 <header class="il-head">
   <div class="container il-head__row">
     <a class="il-brand" th:href="@{/}" aria-label="UVenta, inicio">
@@ -44,6 +44,7 @@
       <a href="#categorias">Categorías</a>
       <a href="#seguridad">Seguridad</a>
       <a href="#preguntas">Preguntas</a>
+      <a th:href="@{/anunciate}">Para empresas / Anúnciate</a>
     </nav>
     <div class="il-actions">
       <a class="btn btn-light" th:href="@{/login}"><i class="bi bi-box-arrow-in-right"></i> <span>Iniciar sesión</span></a>
@@ -56,7 +57,7 @@
 <section id="stage" th:attr="data-audio=@{/intro/voz.mp3}" role="img"
          aria-label="Presentación animada de UVenta: la economía circular de los estudiantes de la Universidad Veracruzana">
 <p class="visually-hidden">
-  UVenta es el mercado de los estudiantes de la Universidad Veracruzana. Cada usuario se verifica con su correo institucional,
+  UVenta es el mercado de los estudiantes de la Universidad Veracruzana. Cada usuario inicia sesión con su cuenta institucional de Microsoft,
   puede comprar material académico más barato, dar segunda vida a lo que ya no usa, impulsar su emprendimiento y entregar dentro del campus.
 </p>
 
@@ -96,7 +97,7 @@
   <div class="cp up" data-s="17.4" data-e="19.0"><p class="k">Confianza</p><h2>Olvídate de los <em>riesgos</em>.</h2></div>
   <div class="shot" data-s="17.4" data-e="23.6"><img th:src="@{/intro/login.jpg}" alt=""><div class="hl" data-s="18.0"></div></div>
 
-  <div class="cp up" data-s="19.2" data-e="23.6"><p class="k">Verificación</p><h2>Cada usuario, con su <em>correo institucional</em>.</h2></div>
+  <div class="cp up" data-s="19.2" data-e="23.6"><p class="k">Acceso institucional</p><h2>Tu cuenta UV, con <em>Microsoft</em>.</h2></div>
   <div class="seal" data-s="19.4" data-e="23.6"><svg class="ic"><use href="#shield"/></svg></div>
   <div class="crow r72" data-s="19.4" data-e="23.6">
     <span class="chip up" data-s="19.6" data-e="23.6"><svg class="ic"><use href="#check"/></svg>@uv.mx</span>
@@ -187,8 +188,8 @@
       <div class="col-md-4"><article class="il-card h-100">
         <span class="il-step">1</span>
         <span class="il-ico il-ico--g"><i class="bi bi-patch-check"></i></span>
-        <h3>Verifica tu correo UV</h3>
-        <p>Regístrate con tu correo <b>@estudiantes.uv.mx</b>, <b>@uv.mx</b> o <b>@egresados.uv.mx</b> y confírmalo con un código. Tu matrícula se toma de tu correo.</p>
+        <h3>Inicia sesión con Microsoft</h3>
+        <p>Usa tu cuenta institucional <b>@estudiantes.uv.mx</b>, <b>@uv.mx</b> o <b>@egresados.uv.mx</b>. Sin contraseñas extra ni códigos por correo: validamos tu identidad universitaria y completas tu perfil la primera vez.</p>
       </article></div>
       <div class="col-md-4"><article class="il-card h-100">
         <span class="il-step">2</span>
@@ -245,12 +246,12 @@
     <p class="il-kicker">Seguridad</p>
     <h2 class="il-title" id="t-seg">Una comunidad en la que sí puedes confiar</h2>
     <div class="row g-3 g-lg-4 mt-1">
-      <div class="col-md-6"><div class="il-sec-item"><span class="il-ico il-ico--w"><i class="bi bi-patch-check-fill"></i></span><div><h3>Solo comunidad UV</h3><p>Nadie entra sin confirmar su correo institucional. Cada perfil pertenece a una persona de la universidad.</p></div></div></div>
+      <div class="col-md-6"><div class="il-sec-item"><span class="il-ico il-ico--w"><i class="bi bi-patch-check-fill"></i></span><div><h3>Solo comunidad UV</h3><p>Microsoft valida la identidad de cada persona con una cuenta institucional. Cada perfil pertenece a alguien de la universidad.</p></div></div></div>
       <div class="col-md-6"><div class="il-sec-item"><span class="il-ico il-ico--w"><i class="bi bi-geo-alt-fill"></i></span><div><h3>Entregas dentro del campus</h3><p>Te sugerimos puntos concurridos: biblioteca, cafetería, explanada, entrada de la facultad y pasillos de salones.</p></div></div></div>
       <div class="col-md-6"><div class="il-sec-item"><span class="il-ico il-ico--w"><i class="bi bi-chat-heart-fill"></i></span><div><h3>Chat interno</h3><p>Conversa sin dar tu teléfono. Solo quien participa en la conversación puede verla.</p></div></div></div>
       <div class="col-md-6"><div class="il-sec-item"><span class="il-ico il-ico--w"><i class="bi bi-flag-fill"></i></span><div><h3>Reporta lo que no te guste</h3><p>Si algo parece sospechoso, repórtalo desde la conversación y lo revisamos.</p></div></div></div>
     </div>
-    <p class="il-tip"><i class="bi bi-info-circle"></i> Nunca compartas contraseñas, códigos de verificación ni datos bancarios.</p>
+    <p class="il-tip"><i class="bi bi-info-circle"></i> UVenta nunca te pedirá datos bancarios ni que los compartas en una conversación.</p>
   </div>
 </section>
 
@@ -277,6 +278,22 @@
         <div id="f4" class="accordion-collapse collapse" data-bs-parent="#faq"><div class="accordion-body">Abre la conversación, toca el menú de tres puntos y elige <b>Reportar</b>. No compartas datos personales ni bancarios.</div></div>
       </div>
     </div>
+  </div>
+</section>
+
+<!-- ANUNCIANTES -->
+<section class="il-sec il-sec--soft" aria-labelledby="t-anunciate">
+  <div class="container">
+    <article class="il-card d-md-flex align-items-center justify-content-between gap-4">
+      <div>
+        <p class="il-kicker">Para empresas y marcas académicas</p>
+        <h2 class="h3 fw-bold mb-2" id="t-anunciate">Anúnciate en UVenta</h2>
+        <p class="mb-md-0">Promociona tu negocio mediante banners institucionales ante la comunidad de la FIEE. No necesitas una cuenta UV; el equipo de UVenta gestiona los espacios.</p>
+      </div>
+      <a class="btn btn-primary flex-shrink-0 mt-3 mt-md-0" th:href="@{/anunciate}">
+        Conoce cómo anunciarte <i class="bi bi-arrow-right"></i>
+      </a>
+    </article>
   </div>
 </section>
 

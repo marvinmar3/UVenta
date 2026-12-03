@@ -38,6 +38,9 @@ public class AlmacenImagenes {
         }
         try {
             byte[] jpg = ProcesadorImagen.aJpeg(archivo.getBytes());
+            if (jpg.length > MAX_BYTES) {
+                throw new PublicacionException("fotos", "La imagen convertida supera los 5 MB.");
+            }
             String nombre = UUID.randomUUID() + ".jpg";
             Files.write(raiz.resolve(nombre), jpg);
             return PREFIJO + nombre;

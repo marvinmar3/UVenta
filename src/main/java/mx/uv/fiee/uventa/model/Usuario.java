@@ -54,6 +54,18 @@ public class Usuario {
     @Column(nullable = false)
     private boolean activo = true;
 
+    @Column(name = "publicaciones_consumidas", nullable = false)
+    private int publicacionesConsumidas;
+
+    @Column(name = "cupo_publicaciones", nullable = false)
+    private int cupoPublicaciones = 5;
+
+    @Column(name = "colaborador_fiee", nullable = false)
+    private boolean colaboradorFiee;
+
+    @Column(name = "retribuciones_completadas", nullable = false)
+    private int retribucionesCompletadas;
+
     @CreationTimestamp
     @Column(name = "fecha_registro", nullable = false, updatable = false)
     private Instant fechaRegistro;
